@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>非遗油纸伞 - 时空漫游</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Serif+SC:wght@200;300;400;600;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #a2abb5;
+            --text-main: #2c343a; 
+            --text-muted: rgba(44, 52, 58, 0.5);
+            --accent: #ff9966; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { margin: 0; overflow: hidden; background-color: #000; font-family: 'Noto Serif SC', 'Inter', serif; }
+
+        /* ================= SCENE 1: MIST CUBE ================= */
+        #scene-mist {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-color); z-index: 30;
+            transition: opacity 1.5s ease-in-out;
+        }
+        #scene-mist::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #bfc8d1 0%, #8a96a3 100%);
+            filter: contrast(110%) brightness(95%);
+        }
+        #scene-mist .noise {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.15; pointer-events: none; z-index: 5;
+        }
+        #viewer-section-mist { width: 100vw; height: 100vh; position: relative; cursor: grab; z-index: 10; }
+        #viewer-section-mist:active { cursor: grabbing; }
+        #c_mist { display: block; width: 100% !important; height: 100% !important; outline: none; }
+
+        .story-text { 
+            position: absolute; top: 60px; left: 60px; color: #2c343a; z-index: 20;
+            mix-blend-mode: multiply; pointer-events: none; user-select: none;
+            opacity: 0; transition: opacity 2.5s ease-in-out;
+            width: 480px; 
+        }
+        
+        .cyber-style {
+            mix-blend-mode: normal !important;
+            color: rgba(255, 255, 255, 0.95) !important;
+        }
+        .cyber-style .narrative-sentence {
+            color: rgba(255, 255, 255, 0.95) !important;
+        }
+        
+        #narrative-text, #cyber-narrative-text {
+            display: flex; flex-direction: column; gap: 8px; 
+        }
+        
+        .narrative-sentence {
+            font-size: 14px; line-height: 1.8; letter-spacing: 2.5px; 
+            opacity: 0; transform: translateY(8px);
+            transition: opacity 1.5s ease, transform 1.5s ease;
+            margin: 0; font-weight: 400;
+        }
+        .narrative-sentence.visible {
+            opacity: 0.75; transform: translateY(0);
+        }
+        
+        .hint {
+            position: absolute; bottom: 40px; left: 60px;
+            font-family: 'Inter', sans-serif; font-size: 11px; letter-spacing: 2px;
+            color: #2c343a; opacity: 0.5; text-transform: uppercase;
+        }
+
+        #intro-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: #a2abb5; z-index: 999; pointer-events: none; transition: opacity 1.5s ease-in-out;
+        }
+
+        /* ================= SCENE 2: CYBER CITY ================= */
+        #scene-cyber {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            opacity: 0; pointer-events: none; transition: opacity 2s ease-in-out;
+            z-index: 20; background: #000;
+        }
+        #glcanvas_cyber { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; }
+        #c_cyber { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
+        
+        #scroll-hint {
+            position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.7); font-family: 'Space Mono', monospace;
+            font-size: 12px; letter-spacing: 4px; text-align: center;
+            z-index: 10; opacity: 0; transition: opacity 1s ease; pointer-events: none;
+            animation: bounce 2s infinite; text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+        #scroll-hint.show { opacity: 1; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); } 40% { transform: translateX(-50%) translateY(-10px); } 60% { transform: translateX(-50%) translateY(-5px); } }
+
+        /* ================= SCENE 3: DIGITAL TWIN ================= */
+        #scene-twin {
+            position: absolute; top: 0; left: 0; width: 100vw; height: 100vh;
+            opacity: 0; pointer-events: none; transition: opacity 2.5s ease-in-out;
+            z-index: 10; background-color: var(--bg-color); font-family: 'Space Mono', monospace;
+        }
+        #scene-twin::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #bfc8d1 0%, #8a96a3 100%);
+            filter: contrast(110%) brightness(95%);
+        }
+        #scene-twin .noise {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.15; pointer-events: none; z-index: 5;
+        }
+
+        #viewer-section-twin { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; cursor: crosshair; z-index: 1; }
+        #viewer-section-twin:active { cursor: grabbing; }
+        #c_twin { display: block; width: 100% !important; height: 100% !important; outline: none; filter: blur(0.2px) contrast(1.05); }
+        
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
+        
+        .frame-line { position: absolute; background: rgba(44, 52, 58, 0.15); mix-blend-mode: multiply; }
+        .line-t { top: 40px; left: 40px; right: 40px; height: 1px; } .line-b { bottom: 40px; left: 40px; right: 40px; height: 1px; }
+        .line-l { left: 40px; top: 40px; bottom: 40px; width: 1px; } .line-r { right: 40px; top: 40px; bottom: 40px; width: 1px; }
+        
+        .crosshair { position: absolute; width: 15px; height: 15px; opacity: 0.5; mix-blend-mode: multiply; }
+        .crosshair::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--text-main); }
+        .crosshair::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--text-main); }
+        .ch-tl { top: 32px; left: 32px; } .ch-tr { top: 32px; right: 32px; } .ch-bl { bottom: 32px; left: 32px; } .ch-br { bottom: 32px; right: 32px; }
+
+        .tech-spec { position: absolute; top: 60px; left: 60px; mix-blend-mode: multiply; font-size: 10px; line-height: 1.8; letter-spacing: 2px; color: var(--text-muted); }
+        .tech-spec span { color: var(--text-main); font-weight: bold; opacity: 0.8; }
+
+        .title-group { position: absolute; bottom: 60px; left: 60px; display: flex; align-items: flex-end; gap: 20px; mix-blend-mode: multiply; }
+        .title-zh { font-family: 'Noto Serif SC', serif; font-size: 8vw; font-weight: 300; line-height: 0.85; letter-spacing: -2px; writing-mode: vertical-rl; text-orientation: upright; color: var(--text-main); opacity: 0.6; }
+        .title-sub-zh { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 600; letter-spacing: 12px; writing-mode: vertical-rl; text-orientation: upright; color: var(--text-main); opacity: 0.85; padding-bottom: 0.8vw; }
+        .title-en { font-size: 12px; letter-spacing: 6px; padding-bottom: 1vw; writing-mode: vertical-rl; transform: rotate(180deg); color: var(--text-muted); }
+
+        .vertical-nav { position: absolute; right: 60px; top: 50%; transform: translateY(-50%); display: flex; gap: 35px; pointer-events: auto; mix-blend-mode: multiply; }
+        .nav-item { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 300; writing-mode: vertical-rl; letter-spacing: 12px; color: var(--text-muted); cursor: pointer; position: relative; transition: all 0.4s ease; opacity: 0.6; }
+        .nav-item::before { content: ''; position: absolute; right: -15px; top: 0; width: 2px; height: 0; background: var(--text-main); transition: height 0.5s cubic-bezier(0.77, 0, 0.175, 1); }
+        .nav-item:hover { color: var(--text-main); opacity: 1; }
+        .nav-item.active { color: var(--text-main); font-weight: 600; transform: translateX(-5px); opacity: 1; }
+        .nav-item.active::before { height: 100%; }
+
+        .subtitle-container { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); width: 40vw; min-width: 300px; text-align: center; mix-blend-mode: multiply; }
+        .subtitle { font-family: 'Noto Serif SC', serif; font-size: 13px; line-height: 2.2; color: var(--text-main); letter-spacing: 3px; opacity: 0; transform: translateY(10px); position: absolute; bottom: 0; width: 100%; transition: all 0.6s cubic-bezier(0.215, 0.61, 0.355, 1); pointer-events: none; }
+        .subtitle.active { opacity: 0.6; transform: translateY(0); }
+
+        #hud-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0.5s; }
+        #hud-container.show { opacity: 1; visibility: visible; }
+        .hud-item { position: absolute; top: 0; left: 0; will-change: transform, opacity; transition: opacity 0.4s ease; }
+        @keyframes hudFloat { 0%, 100% { margin-top: 0; } 50% { margin-top: -4px; } }
+        .hud-flex { display: flex; align-items: center; position: absolute; animation: hudFloat 3s ease-in-out infinite; }
+        #hud-upperHub .hud-flex { animation-delay: 0.0s; } #hud-paper .hud-flex { animation-delay: 0.15s; } #hud-rib .hud-flex { animation-delay: 0.3s; }
+        #hud-thread .hud-flex { animation-delay: 0.45s; } #hud-lowerHub .hud-flex { animation-delay: 0.6s; } #hud-pole .hud-flex { animation-delay: 0.75s; }
+        
+        .hud-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid var(--accent); background: rgba(255,153,102,0.8); box-shadow: 0 0 10px var(--accent); display: flex; justify-content: center; align-items: center; transition: all 0.3s ease; }
+        .hud-dot::after { content: ''; width: 2px; height: 2px; background: #fff; border-radius: 50%; }
+        .hud-line { width: 120px; height: 1px; background: rgba(44, 52, 58, 0.4); flex-shrink: 0; transition: all 0.3s ease; }
+
+        .hud-flex.right { left: 0; top: 0; transform: translate(-4px, -50%); flex-direction: row; }
+        .hud-flex.right .hud-text { margin-left: 12px; border-left: 2px solid var(--accent); border-right: 1px solid rgba(255,255,255,0.4); }
+        .hud-flex.left { left: 0; top: 0; transform: translate(calc(-100% + 4px), -50%); flex-direction: row-reverse; }
+        .hud-flex.left .hud-text { margin-right: 12px; border-right: 2px solid var(--accent); border-left: 1px solid rgba(255,255,255,0.4); }
+
+        .hud-text { text-align: left; width: max-content; max-width: 260px; background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 12px 16px; border-radius: 6px; border-top: 1px solid rgba(255,255,255,0.4); border-bottom: 1px solid rgba(255,255,255,0.4); box-shadow: 0 8px 32px rgba(0,0,0,0.08); pointer-events: auto; cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: var(--text-main); }
+        .hud-text strong { font-size: 12px; font-weight: 900; letter-spacing: 2px; display: block; }
+        .hud-text span { font-family: 'Space Mono', monospace; font-size: 9px; font-weight: 400; color: var(--text-muted); display: block; margin-top: 2px; letter-spacing: 1px; }
+        .hud-desc { white-space: normal; text-wrap: balance; margin-top: 8px; font-family: 'Noto Serif SC', serif; font-size: 11px; font-weight: 300; line-height: 1.6; opacity: 0.9; letter-spacing: 1px; }
+
+        .hud-item.hovered .hud-text { background: rgba(255, 255, 255, 0.95); box-shadow: 0 12px 40px rgba(255, 153, 102, 0.4); transform: scale(1.05); border-color: var(--accent); z-index: 100; }
+        .hud-item.hovered .hud-dot { background: #fff; border-color: #fff; box-shadow: 0 0 20px 4px var(--accent); transform: scale(1.5); }
+        .hud-item.hovered .hud-line { background: var(--accent); height: 2px; box-shadow: 0 0 8px rgba(255,153,102,0.5); }
+        
+        .color-palette { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); display: flex; gap: 15px; opacity: 0; visibility: hidden; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 20; pointer-events: none; }
+        .color-palette.show { opacity: 1; visibility: visible; pointer-events: auto; bottom: 140px; }
+        .color-btn { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,0.9); box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.3s ease, border-color 0.3s ease; position: relative; }
+        .color-btn::after { content: attr(data-name); position: absolute; top: -25px; left: 50%; transform: translateX(-50%); font-family: 'Noto Serif SC', serif; font-size: 10px; color: var(--text-main); opacity: 0; transition: opacity 0.3s; white-space: nowrap; pointer-events: none; }
+        .color-btn:hover::after, .color-btn.active::after { opacity: 1; }
+        .color-btn.active { transform: scale(1.3); border-color: #ff9966; box-shadow: 0 6px 16px rgba(255,153,102,0.3); }
+
+        #global-nav {
+            position: absolute; top: 40px; right: 40px; z-index: 9999;
+            display: flex; gap: 12px; pointer-events: none;
+        }
+        .g-nav-btn {
+            width: 40px; height: 40px; border-radius: 50%; 
+            border: 1px solid rgba(255,255,255,0.6); background: rgba(20, 25, 30, 0.4);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .g-nav-btn:hover {
+            border-color: #ff9966; color: #ff9966; transform: scale(1.15);
+            background: rgba(20, 25, 30, 0.8);
+        }
+        .g-nav-btn.disabled {
+            opacity: 0.3; pointer-events: none; filter: grayscale(1);
+        }
+
+        @media (max-width: 768px) {
+            .frame-line, .crosshair { display: none; }
+            .tech-spec { top: 20px; left: 20px; } .title-group { bottom: 120px; left: 20px; }
+            .title-zh { font-size: 12vh; } .vertical-nav { right: 20px; gap: 20px; }
+            .subtitle-container { bottom: 30px; width: 80vw; } .subtitle { font-size: 11px; text-align: left; }
+            .hud-line { width: 40px; } .hud-text { max-width: 180px; padding: 10px; }
+            .color-palette { bottom: 90px; } .color-palette.show { bottom: 100px; }
+            #scroll-hint { font-size: 10px; bottom: 30px; }
+            
+            #global-nav { top: 20px; right: 20px; gap: 10px; }
+            .g-nav-btn { width: 32px; height: 32px; }
+            .g-nav-btn svg { width: 14px; height: 14px; }
+        }
+        
+        #error-log { position: absolute; top: 15px; left: 20px; color: #ef4444; font-size: 12px; z-index: 9999; font-weight: bold; font-family: monospace; }
+    </style>
+</head>
+<body>
+
+<div id="error-log"></div>
+
+<div id="global-nav">
+    <div class="g-nav-btn disabled" id="nav-home" onclick="UI_Manager.goToScene(1)" title="返回第一幕">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+    </div>
+    <div class="g-nav-btn disabled" id="nav-prev" onclick="UI_Manager.navigate(-1)" title="上一幕">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </div>
+    <div class="g-nav-btn" id="nav-next" onclick="UI_Manager.navigate(1)" title="下一幕">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </div>
+</div>
+
+<script>
+    window.onerror = function(msg, src, line) { document.getElementById('error-log').innerHTML = `CRITICAL: ${msg} (Line ${line})`; };
+</script>
+
+<!-- ================= SCENE 1 ================= -->
+<div id="scene-mist">
+    <div class="noise"></div>
+    <div id="intro-overlay"></div>
+    <div id="viewer-section-mist">
+        <div class="story-text" id="ui">
+            <div id="narrative-text"></div>
+        </div>
+        <div class="hint" style="bottom: 40px; pointer-events:none;">拖拽以探索</div>
+        <canvas id="c_mist"></canvas>
+    </div>
+</div>
+
+<!-- ================= SCENE 2 ================= -->
+<div id="scene-cyber">
+    <canvas id="glcanvas_cyber"></canvas>
+    <canvas id="c_cyber"></canvas>
+    <div class="story-text cyber-style" id="ui-cyber">
+        <div id="cyber-narrative-text"></div>
+    </div>
+    <div id="scroll-hint">向下滑动 ↓</div>
+</div>
+
+<!-- ================= SCENE 3 ================= -->
+<div id="scene-twin">
+    <div class="noise"></div>
+    <div id="viewer-section-twin"><canvas id="c_twin"></canvas></div>
+
+    <div id="ui-layer">
+        <div class="frame-line line-t"></div><div class="frame-line line-b"></div>
+        <div class="frame-line line-l"></div><div class="frame-line line-r"></div>
+        <div class="crosshair ch-tl"></div><div class="crosshair ch-tr"></div>
+        <div class="crosshair ch-bl"></div><div class="crosshair ch-br"></div>
+
+        <div class="tech-spec">MAT. <span>桐油 / 楠竹 / 棉纸</span></div>
+
+        <div class="title-group">
+            <div class="title-zh">油纸伞</div>
+            <div class="title-sub-zh">非物质文化遗产 · 数字孪生</div>
+            <div class="title-en">INTANGIBLE HERITAGE · DIGITAL TWIN</div>
+        </div>
+
+        <div id="hud-container">
+            <div class="hud-item" id="hud-upperHub">
+                <div class="hud-flex left">
+                    <div class="hud-dot"></div><div class="hud-line"></div>
+                    <div class="hud-text">
+                        <strong>上巢 / 伞头</strong><span>UPPER HUB / WOOD</span>
+                        <div class="hud-desc">整把伞的核心中枢，由坚硬实木雕琢。侧面小孔通过牛筋线与长骨顶部固定，使伞骨能以其为中心实现360度自由开合。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-item" id="hud-rib">
+                <div class="hud-flex left">
+                    <div class="hud-dot"></div><div class="hud-line"></div>
+                    <div class="hud-text">
+                        <strong>主伞骨</strong><span>MAIN RIBS & STRUTS</span>
+                        <div class="hud-desc">多选用生长3至5年的优质老竹，经泡、蒸、劈、削处理，使其刚柔并济。长短骨组合确保稳固。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-item" id="hud-lowerHub">
+                <div class="hud-flex left">
+                    <div class="hud-dot"></div><div class="hud-line"></div>
+                    <div class="hud-text">
+                        <strong>下巢 / 伞托</strong><span>LOWER SLIDER</span>
+                        <div class="hud-desc">滑动中枢，推拉套于伞柄即可实现伞面的收拢与撑开。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-item" id="hud-paper">
+                <div class="hud-flex right"> 
+                    <div class="hud-dot"></div><div class="hud-line"></div>
+                    <div class="hud-text">
+                        <strong>伞面</strong><span>TUNG OIL CANOPY</span>
+                        <div class="hud-desc">选用韧性强的棉纸多层裱糊，正反涂刷天然桐油。干燥后呈现防水半透明美感。</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hud-item" id="hud-thread">
+                <div class="hud-flex right">
+                    <div class="hud-dot"></div><div class="hud-line"></div>
+                    <div class="hud-text">
+                        <strong>穿线</strong><span>FULL / HALF THREADING</span>
+                        <div class="hud-desc">纯手工严密穿引数千针，内部交织形成强大张力系统，能抗大风。</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hud-item" id="hud-pole">
+                <div class="hud-flex right">
+                    <div class="hud-dot"></div><div class="hud-line"></div>
+                    <div class="hud-text">
+                        <strong>伞柄中柱</strong><span>MAIN POLE</span>
+                        <div class="hud-desc">坚韧硬木打磨，支撑整个伞的开合骨架。</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="vertical-nav">
+            <div class="nav-item active" id="nav-1" onclick="TwinScene.triggerState('reset', 1, 0, 1.5, 12.0)">一 · 赏析</div>
+            <div class="nav-item" id="nav-2" onclick="TwinScene.triggerState('fold', 2, 2.5, 1.5, 12.0)">二 · 收放</div>
+            <div class="nav-item" id="nav-3" onclick="TwinScene.triggerState('explode', 3, 0, 3.5, 21.0)">三 · 解构</div>
+            <div class="nav-item" id="nav-4" onclick="TwinScene.triggerState('paint', 4, 0, 6.0, 7.0)">四 · 绘制</div>
+        </div>
+        
+        <div id="color-palette" class="color-palette">
+            <div class="color-btn active" data-name="墨黑" style="background: rgb(30,30,30);" onclick="TwinScene.setBrushColor(30,30,30, this)"></div>
+            <div class="color-btn" data-name="朱砂" style="background: rgb(200,40,40);" onclick="TwinScene.setBrushColor(200,40,40, this)"></div>
+            <div class="color-btn" data-name="石青" style="background: rgb(30,100,150);" onclick="TwinScene.setBrushColor(30,100,150, this)"></div>
+            <div class="color-btn" data-name="藤黄" style="background: rgb(220,160,30);" onclick="TwinScene.setBrushColor(220,160,30, this)"></div>
+        </div>
+
+        <div class="subtitle-container">
+            <div class="subtitle active" id="sub-1">您可以通过鼠标拖拽转动模型，或点击右侧各个菜单深入探索。</div>
+            <div class="subtitle" id="sub-2">请细细观察纸伞开合时，骨架间相互连动的精妙力学与工艺智慧。</div>
+            <div class="subtitle" id="sub-3">请将鼠标悬停在周围的知识面板上激活对应的零件发光，<br>并转动视角，细致探索被隐藏的榫卯与穿线工艺。</div>
+            <div class="subtitle" id="sub-4">在伞面上按住并拖拽挥洒水墨，长按可产生真实晕染效果。<br>点击下方颜料碟切换色彩，在画面外部空白处拖拽可全方位旋转视角。</div>
+        </div>
+    </div>
+</div>
+
+<!-- Load Three.js safely -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+    const UI_Manager = (() => {
+        const sceneMistEl = document.getElementById('scene-mist');
+        const sceneCyberEl = document.getElementById('scene-cyber');
+        const sceneTwinEl = document.getElementById('scene-twin');
+        const scrollHintEl = document.getElementById('scroll-hint');
+        
+        let currentScene = 1;
+        let isTransitioning = false;
+        let narrativeTimeout = null;
+        let cyberNarrativeTimeout = null;
+
+        const updateNavButtons = () => {
+            const prev = document.getElementById('nav-prev');
+            const next = document.getElementById('nav-next');
+            const home = document.getElementById('nav-home');
+            if(prev) prev.classList.toggle('disabled', currentScene === 1);
+            if(next) next.classList.toggle('disabled', currentScene === 3);
+            if(home) home.classList.toggle('disabled', currentScene === 1);
+        };
+
+        const goToScene = (targetIdx) => {
+            if (isTransitioning || targetIdx === currentScene || targetIdx < 1 || targetIdx > 3) return;
+            isTransitioning = true;
+            if (narrativeTimeout) clearTimeout(narrativeTimeout);
+            if (cyberNarrativeTimeout) clearTimeout(cyberNarrativeTimeout);
+            
+            if (currentScene === 1) MistScene.stop();
+            else if (currentScene === 2) CyberScene.stop();
+            else if (currentScene === 3) TwinScene.stop();
+
+            const oldSceneEl = currentScene === 1 ? sceneMistEl : (currentScene === 2 ? sceneCyberEl : sceneTwinEl);
+            const newSceneEl = targetIdx === 1 ? sceneMistEl : (targetIdx === 2 ? sceneCyberEl : sceneTwinEl);
+
+            oldSceneEl.style.opacity = '0';
+            oldSceneEl.style.pointerEvents = 'none';
+
+            newSceneEl.style.display = 'block';
+            
+            requestAnimationFrame(() => {
+                if (targetIdx === 1) MistScene.resume();
+                else if (targetIdx === 2) CyberScene.start();
+                else if (targetIdx === 3) TwinScene.start();
+
+                setTimeout(() => {
+                    newSceneEl.style.opacity = '1';
+                    newSceneEl.style.pointerEvents = 'auto';
+                    if (targetIdx === 3) newSceneEl.style.zIndex = '30'; else newSceneEl.style.zIndex = '20';
+                    
+                    setTimeout(() => {
+                        oldSceneEl.style.display = 'none';
+                        currentScene = targetIdx;
+                        updateNavButtons();
+                        isTransitioning = false;
+
+                        if (currentScene === 2) {
+                            startCyberNarrativeSequence();
+                        } else if (scrollHintEl) {
+                            scrollHintEl.classList.remove('show');
+                            const uiCyber = document.getElementById('ui-cyber');
+                            if(uiCyber) uiCyber.style.opacity = '0';
+                        }
+                        
+                        if (currentScene === 1) {
+                            startNarrativeSequence();
+                        }
+                    }, 1000);
+                }, 50); 
+            });
+        };
+
+        const navigate = (dir) => { goToScene(currentScene + dir); };
+
+        const startNarrativeSequence = () => {
+            const container = document.getElementById('narrative-text');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            const uiEl = document.getElementById('ui');
+            if(uiEl) uiEl.style.opacity = '1';
+
+            const sentences = [
+                "一切始于上海长达数周的梅雨季。",
+                "在漫长的雨期里，",
+                "视线被困在宿舍的窗内，",
+                "向外望去，整个世界都被一层潮湿的雾气包裹。",
+                "透过朦胧的玻璃，",
+                "雾气和连绵的雨水模糊了天地、建筑与人之间的物理轮廓。",
+                "在这样的环境中，一切都是氤氲的、粘连的，",
+                "物体的边缘开始消退。",
+                "在雾气中试探、感知与留白，",
+                "形成了一种微妙且充满不确定性的社交距离。"
+            ];
+
+            let cumulativeDelay = 0;
+            
+            sentences.forEach((text) => {
+                setTimeout(() => {
+                    if(currentScene !== 1) return; 
+                    const p = document.createElement('p');
+                    p.className = 'narrative-sentence';
+                    p.innerText = text;
+                    container.appendChild(p);
+                    
+                    void p.offsetWidth;
+                    p.classList.add('visible');
+                }, cumulativeDelay);
+                
+                cumulativeDelay += 800 + (text.length * 100);
+            });
+
+            if (narrativeTimeout) clearTimeout(narrativeTimeout);
+            narrativeTimeout = setTimeout(() => {
+                if (currentScene === 1) {
+                    if (uiEl) uiEl.style.opacity = '0'; 
+                    setTimeout(() => {
+                        if (currentScene === 1 && !isTransitioning) goToScene(2);
+                    }, 2500); 
+                }
+            }, cumulativeDelay + 4000); 
+        };
+
+        const startCyberNarrativeSequence = () => {
+            const container = document.getElementById('cyber-narrative-text');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            const uiCyber = document.getElementById('ui-cyber');
+            if(uiCyber) uiCyber.style.opacity = '1';
+
+            const sentences = [
+                "路上行人撑着伞，在淅沥的雨中埋头前行。",
+                "这种日复一日的凝视与物理上的幽闭感，",
+                "促发了一种视角的转变：",
+                "梅雨与油纸伞，不再仅仅是自然气候与遮雨器具，",
+                "它们更像是一种具有干预性的“社会介质”，",
+                "在无声中重塑着身处其中之人的精神状态与交流方式。"
+            ];
+
+            let cumulativeDelay = 1500; 
+            
+            sentences.forEach((text) => {
+                setTimeout(() => {
+                    if(currentScene !== 2) return; 
+                    const p = document.createElement('p');
+                    p.className = 'narrative-sentence cyber-sentence';
+                    p.innerText = text;
+                    container.appendChild(p);
+                    
+                    void p.offsetWidth;
+                    p.classList.add('visible');
+                }, cumulativeDelay);
+                
+                cumulativeDelay += 800 + (text.length * 100);
+            });
+
+            if (cyberNarrativeTimeout) clearTimeout(cyberNarrativeTimeout);
+            cyberNarrativeTimeout = setTimeout(() => {
+                if (currentScene === 2 && scrollHintEl) {
+                    scrollHintEl.classList.add('show');
+                }
+            }, cumulativeDelay + 1500); 
+        };
+
+        let touchStartY = 0;
+        window.addEventListener('wheel', (e) => {
+            if (e.deltaY > 0 && currentScene === 2 && !isTransitioning) goToScene(3);
+            else if (e.deltaY < 0 && currentScene === 2 && !isTransitioning) goToScene(1);
+        });
+        window.addEventListener('touchstart', (e) => {
+            touchStartY = e.touches[0].clientY;
+        }, {passive: true});
+        window.addEventListener('touchend', (e) => {
+            let touchEndY = e.changedTouches[0].clientY;
+            if (touchStartY - touchEndY > 50 && currentScene === 2 && !isTransitioning) goToScene(3);
+            else if (touchEndY - touchStartY > 50 && currentScene === 2 && !isTransitioning) goToScene(1);
+        }, {passive: true});
+
+        return { startNarrativeSequence, startCyberNarrativeSequence, navigate, goToScene };
+    })();
+
+    const MistScene = (() => {
+        let sceneUmbrella, sceneBox, camera, cameraOrtho, renderer, controls;
+        let umbrella, boxQuad;
+        let targetUmbrella, flashLight;
+        let reqId;
+        let isIntroPlaying = true; let introStartTime = 0; const INTRO_DURATION = 7500; 
+        let isRunning = false;
+
+        function getLightningJS(t) {
+            let realTime = t * 2.0; let cycle = 7.0; 
+            let id = Math.floor(realTime / cycle); let localTime = realTime - id * cycle;
+            let seed = Math.sin(id * 13.567 + 12.3) * 23421.631; let randomOffset = seed - Math.floor(seed);
+            let strikeTime = 0.5 + randomOffset * (cycle - 2.0); let dt = localTime - strikeTime;
+            let flash = 0.0;
+            if (dt > 0.0 && dt < 2.0) {
+                flash += Math.exp(-dt * 40.0); flash += Math.exp(-(dt - 0.12) * 50.0) * (dt > 0.12 ? 0.8 : 0.0); flash += Math.exp(-(dt - 0.25) * 45.0) * (dt > 0.25 ? 0.4 : 0.0);
+            }
+            return flash * 30.0;
+        }
+
+        class ContinuousThreadEngine {
+            constructor(parentGroup) { this.group = new THREE.Group(); parentGroup.add(this.group); this.threads = []; }
+            addContinuousThread(waypoints, mat, radius, tension=0.1) { let mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); this.group.add(mesh); this.threads.push({ waypoints, mat, radius, tension, mesh }); }
+            update() {
+                this.group.updateMatrixWorld(true); let inverseMat = new THREE.Matrix4().copy(this.group.matrixWorld).invert();
+                for(let thread of this.threads) {
+                    let worldPts = [];
+                    for(let wp of thread.waypoints) {
+                        let pt = new THREE.Vector3().copy(wp.localPt); wp.obj.localToWorld(pt); pt.applyMatrix4(inverseMat); worldPts.push(pt);
+                    }
+                    if (worldPts.length >= 2) {
+                        let curve = new THREE.CatmullRomCurve3(worldPts, false, 'catmullrom', thread.tension);
+                        let tubularSegments = Math.max(worldPts.length * 3, 20); let radialSegments = 4; 
+                        thread.mesh.geometry.dispose(); thread.mesh.geometry = new THREE.TubeGeometry(curve, tubularSegments, thread.radius, radialSegments, false);
+                    }
+                }
+            }
+        }
+
+        class AuthenticUmbrella {
+            constructor() {
+                this.group = new THREE.Group(); this.numRibs = 32; this.needsThreadUpdate = true; 
+                const bambooMat = new THREE.MeshStandardMaterial({ color: 0xdfc39e, roughness: 0.8 }); const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b6540, roughness: 0.9 });
+                const whiteThreadMat = new THREE.MeshStandardMaterial({ color: 0xf8f8f8, roughness: 0.4 }); const paperMat = new THREE.MeshPhysicalMaterial({ color: 0xfdfbf7, roughness: 0.9, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+                const holeMat = new THREE.MeshBasicMaterial({ color: 0x020202 }); 
+                this.Y_upper = 3.8; this.Y_lower = 1.91; this.ribAngle = Math.PI / 2.8; this.L_rib = 1.4; 
+                let Cy = this.Y_upper - this.L_rib * Math.cos(this.ribAngle); let Cz = this.L_rib * Math.sin(this.ribAngle); 
+                let dy = Cy - this.Y_lower; let dz = Cz; this.strutLength = Math.sqrt(dy*dy + dz*dz); this.strutAngle = Math.atan2(dz, dy); 
+                const createHub = (isUpper) => {
+                    let hubGrp = new THREE.Group(); const slotH = 0.22, innerR = 0.08, outerR = isUpper ? 0.22 : 0.18;
+                    let core = new THREE.Mesh(new THREE.CylinderGeometry(innerR, innerR, slotH, 32), woodMat); let slottedY = isUpper ? -slotH/2 : slotH/2 + 0.15; core.position.y = slottedY; hubGrp.add(core);
+                    let toothGeo = new THREE.BoxGeometry((Math.PI * 2 * outerR) / 32 * 0.45, slotH, outerR - innerR); toothGeo.translate(0, slottedY, innerR + (outerR - innerR)/2);
+                    for(let i=0; i<32; i++) { let pivot = new THREE.Group(); pivot.rotation.y = (i/32)*Math.PI*2 + Math.PI/32; pivot.add(new THREE.Mesh(toothGeo, woodMat)); hubGrp.add(pivot); }
+                    let pts = isUpper ? [ new THREE.Vector2(0, 0), new THREE.Vector2(outerR, 0), new THREE.Vector2(outerR*0.85, 0.05), new THREE.Vector2(0.04, 0.15), new THREE.Vector2(0.10, 0.25), new THREE.Vector2(0.03, 0.38), new THREE.Vector2(0.07, 0.48), new THREE.Vector2(0.01, 0.60), new THREE.Vector2(0, 0.60) ]
+                        : [ new THREE.Vector2(0, 0), new THREE.Vector2(outerR*1.1, 0), new THREE.Vector2(outerR*0.75, 0.08), new THREE.Vector2(0, 0.15) ];
+                    hubGrp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 32), woodMat)); hubGrp.position.y = isUpper ? 0 : -(0.15 + slotH/2); let wrap = new THREE.Group(); wrap.add(hubGrp); return wrap;
+                };
+                this.pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 9.0, 16), woodMat); this.group.add(this.pole);
+                this.upperHub = createHub(true); this.upperHub.position.y = this.Y_upper; this.lowerHub = createHub(false); this.lowerHub.position.y = this.Y_lower; this.group.add(this.upperHub, this.lowerHub);
+                const strutWidth = 0.020, strutThick = 0.042, ribWidth = 0.036, ribThick = 0.048;   
+                const createRealHole = (yPos, width) => { let hGeo = new THREE.CylinderGeometry(0.005, 0.005, width + 0.004, 12); hGeo.rotateZ(Math.PI / 2); let hole = new THREE.Mesh(hGeo, holeMat); hole.position.set(0, yPos, 0); return hole; };
+                this.ribMeshes = [];
+                const createSlottedRib = () => {
+                    let grp = new THREE.Group();
+                    let topGeo = new THREE.BoxGeometry(ribWidth, this.L_rib - 0.06, ribThick); topGeo.translate(0, -(this.L_rib - 0.06)/2, 0); grp.add(new THREE.Mesh(topGeo, bambooMat));
+                    let botLen = 3.8 - (this.L_rib + 0.06); let botGeo = new THREE.BoxGeometry(ribWidth, botLen, ribThick); botGeo.translate(0, -((this.L_rib + 0.06) + botLen/2), 0); grp.add(new THREE.Mesh(botGeo, bambooMat));
+                    let sideW = ribWidth * 0.35; let pGeo = new THREE.BoxGeometry(sideW, 0.12, ribThick); pGeo.translate(0, -this.L_rib, 0); let pL = new THREE.Mesh(pGeo, bambooMat); pL.position.x = -(ribWidth/2 - sideW/2); let pR = new THREE.Mesh(pGeo, bambooMat); pR.position.x = (ribWidth/2 - sideW/2);
+                    grp.add(pL, pR); grp.add(createRealHole(-this.L_rib, ribWidth)); return grp;
+                };
+                this.ribsGroup = new THREE.Group(); this.ribsGroup.position.y = this.Y_upper; const insertDepth = 0.12; 
+                for(let i=0; i<32; i++) { let pivot = new THREE.Group(); pivot.rotation.y = (i/32)*Math.PI*2; let grp = createSlottedRib(); this.ribMeshes.push(grp); let pA = new THREE.Group(); pA.position.z = insertDepth; pA.rotation.x = -this.ribAngle; pA.add(grp); pivot.add(pA); this.ribsGroup.add(pivot); }
+                this.group.add(this.ribsGroup);
+                this.strutsGroup = new THREE.Group(); this.strutsGroup.position.y = this.Y_lower; this.strutMeshes = []; let sGeo = new THREE.BoxGeometry(strutWidth, this.strutLength, strutThick); sGeo.translate(0, this.strutLength/2, 0); 
+                const mandalaBotY = 0.08, mandalaTopY = 0.78, hingeY = this.strutLength - 0.01; const upperZigZagLowerY = hingeY - 0.15; 
+                for(let i=0; i<32; i++) {
+                    let pivot = new THREE.Group(); pivot.rotation.y = (i/32)*Math.PI*2; let strut = new THREE.Mesh(sGeo, bambooMat);
+                    strut.add(createRealHole(hingeY, strutWidth), createRealHole(upperZigZagLowerY, strutWidth), createRealHole(mandalaTopY, strutWidth)); this.strutMeshes.push(strut);
+                    let pA = new THREE.Group(); pA.position.z = insertDepth; pA.rotation.x = this.strutAngle; pA.add(strut); pivot.add(pA); this.strutsGroup.add(pivot);
+                }
+                this.group.add(this.strutsGroup);
+                this.threadEngine = new ContinuousThreadEngine(this.group);
+                const sHalfW = strutWidth/2, rHalfW = ribWidth/2; const thickU = 0.004, thickL = 0.006; const layer1Z = strutThick / 2 + thickL * 0.5, layer2Z = layer1Z + thickL * 2.8; const ext = 0.001; 
+                const getStrutLeft = (y) => new THREE.Vector3(-sHalfW - ext, y, 0); const getStrutCenter = (y) => new THREE.Vector3(0, y, 0); const getStrutRight = (y) => new THREE.Vector3(sHalfW + ext, y, 0); const getRibLeft = (y) => new THREE.Vector3(-rHalfW - ext, -this.L_rib + y, 0); const getRibCenter = (y) => new THREE.Vector3(0, -this.L_rib + y, 0); const getRibRight = (y) => new THREE.Vector3(rHalfW + ext, -this.L_rib + y, 0);
+                const passRib = (r_obj, direction) => direction === 'L2R' ? [ {obj: r_obj, localPt: getRibLeft(0)}, {obj: r_obj, localPt: getRibCenter(0)}, {obj: r_obj, localPt: getRibRight(0)} ] : [ {obj: r_obj, localPt: getRibRight(0)}, {obj: r_obj, localPt: getRibCenter(0)}, {obj: r_obj, localPt: getRibLeft(0)} ];
+                const passStrut = (s_obj, y, direction) => direction === 'L2R' ? [ {obj: s_obj, localPt: getStrutLeft(y)}, {obj: s_obj, localPt: getStrutCenter(y)}, {obj: s_obj, localPt: getStrutRight(y)} ] : [ {obj: s_obj, localPt: getStrutRight(y)}, {obj: s_obj, localPt: getStrutCenter(y)}, {obj: s_obj, localPt: getStrutLeft(y)} ];
+                let lowerY = upperZigZagLowerY; let ring1 = [], ring2 = [], ring3 = [];
+                for(let i=0; i<32; i++) {
+                    let r = this.ribMeshes[i]; let s = this.strutMeshes[i]; let s_next = this.strutMeshes[(i + 1) % 32];
+                    ring1.push(...passRib(r, 'R2L')); ring1.push(...passStrut(s_next, lowerY, 'L2R')); ring2.push(...passRib(r, 'L2R')); ring2.push(...passStrut(s, lowerY, 'R2L')); ring3.push(...passStrut(s, lowerY, 'L2R'));
+                }
+                ring1.push({obj: this.ribMeshes[0], localPt: getRibRight(0)}, {obj: this.ribMeshes[0], localPt: getRibCenter(0)}); ring2.push({obj: this.ribMeshes[0], localPt: getRibLeft(0)}, {obj: this.ribMeshes[0], localPt: getRibCenter(0)}); ring3.push({obj: this.strutMeshes[0], localPt: getStrutLeft(lowerY)}, {obj: this.strutMeshes[0], localPt: getStrutCenter(lowerY)});
+                this.threadEngine.addContinuousThread(ring1, whiteThreadMat, thickU, 0.1); this.threadEngine.addContinuousThread(ring2, whiteThreadMat, thickU, 0.1); this.threadEngine.addContinuousThread(ring3, whiteThreadMat, thickU, 0.0);
+                for(let i=0; i<32; i++) {
+                    let r = this.ribMeshes[i]; let s = this.strutMeshes[i];
+                    this.threadEngine.addContinuousThread([ ...passRib(r, 'R2L'), ...passStrut(s, hingeY, 'L2R'), {obj: r, localPt: getRibRight(0)}, {obj: r, localPt: getRibCenter(0)} ], whiteThreadMat, thickU, 0.0);
+                    let span = 15, crossY = mandalaTopY - 0.08, tensionPower = 3.2; let s_top = this.strutMeshes[(i + span) % 32]; let fullPath = [];
+                    for(let j=0; j<span; j++) { let t = j / span; let y = mandalaBotY + (crossY - mandalaBotY) * Math.pow(t, tensionPower); let outwardPush = Math.sin(t * Math.PI) * 0.025; fullPath.push({ obj: this.strutMeshes[(i+j)%32], localPt: new THREE.Vector3(0, y, layer1Z + outwardPush) }); }
+                    const bulgeX = sHalfW + 0.003, holeInnerX = sHalfW - 0.001;
+                    fullPath.push({ obj: s_top, localPt: new THREE.Vector3(0, crossY, layer1Z) }, { obj: s_top, localPt: new THREE.Vector3(bulgeX, (crossY + mandalaTopY)/2, layer1Z * 0.8) }, { obj: s_top, localPt: new THREE.Vector3(holeInnerX, mandalaTopY, 0) }, { obj: s_top, localPt: new THREE.Vector3(0, mandalaTopY, 0) }, { obj: s_top, localPt: new THREE.Vector3(-holeInnerX, mandalaTopY, 0) }, { obj: s_top, localPt: new THREE.Vector3(-bulgeX, (crossY + mandalaTopY)/2, layer2Z * 0.8) }, { obj: s_top, localPt: new THREE.Vector3(0, crossY, layer2Z) });             
+                    for(let j=1; j<=span; j++) { let t = 1.0 - (j / span); let y = mandalaBotY + (crossY - mandalaBotY) * Math.pow(t, tensionPower); let outwardPush = Math.sin(t * Math.PI) * 0.025; fullPath.push({ obj: this.strutMeshes[(i+span+j)%32], localPt: new THREE.Vector3(0, y, layer2Z + outwardPush) }); }
+                    let endStrut = this.strutMeshes[(i + 2 * span) % 32]; fullPath.push({ obj: endStrut, localPt: new THREE.Vector3(0, mandalaBotY, layer2Z) }); this.threadEngine.addContinuousThread(fullPath, whiteThreadMat, thickL, 0.12);
+                }
+                this.paperSegments = 12; const cols = this.numRibs * 2; const rows = this.paperSegments + 1; this.paperGeo = new THREE.BufferGeometry(); this.paperVertices = new Float32Array(rows * cols * 3); let indices = [];
+                for (let r = 0; r < this.paperSegments; r++) { for (let c = 0; c < cols; c++) { let i1 = r * cols + c, i2 = r * cols + ((c + 1) % cols), i3 = (r + 1) * cols + c, i4 = (r + 1) * cols + ((c + 1) % cols); indices.push(i1, i3, i2, i2, i3, i4); } }
+                this.paperGeo.setIndex(indices); this.paperGeo.setAttribute('position', new THREE.BufferAttribute(this.paperVertices, 3)); this.paper = new THREE.Mesh(this.paperGeo, paperMat); this.group.add(this.paper); this.updatePaper(this.ribAngle, this.Y_upper);
+            }
+            updatePaper(currentRibAngle, currentYUpper) {
+                let idx = 0; let L_start = 0.15, L_end = 3.8; const insertDepth = 0.12; 
+                for (let r = 0; r <= this.paperSegments; r++) {
+                    let v = r / this.paperSegments; let L_v = L_start + v * (L_end - L_start);
+                    let R_rib_open = L_v * Math.sin(this.ribAngle) + insertDepth, R_rib_curr = L_v * Math.sin(currentRibAngle) + insertDepth, Y_v = currentYUpper - L_v * Math.cos(currentRibAngle);
+                    let W_half = R_rib_open * Math.sin(Math.PI / 32), d_half = R_rib_curr * Math.sin(Math.PI / 32); let depth = Math.sqrt(Math.max(0, W_half * W_half - d_half * d_half));
+                    let R_chord = R_rib_curr * Math.cos(Math.PI / 32), min_R = 0.05 + v * 0.04, R_valley = Math.max(min_R, R_chord - depth);
+                    for (let i = 0; i < 32; i++) {
+                        let theta_rib = i * (Math.PI * 2 / 32); this.paperVertices[idx++] = R_rib_curr * Math.sin(theta_rib); this.paperVertices[idx++] = Y_v; this.paperVertices[idx++] = R_rib_curr * Math.cos(theta_rib);
+                        let theta_valley = (i + 0.5) * (Math.PI * 2 / 32); this.paperVertices[idx++] = R_valley * Math.sin(theta_valley); this.paperVertices[idx++] = Y_v; this.paperVertices[idx++] = R_valley * Math.cos(theta_valley);
+                    }
+                }
+                this.paperGeo.attributes.position.needsUpdate = true; this.paperGeo.computeVertexNormals(); 
+            }
+            setOpenProgress(t) {
+                let targetRibAngle = THREE.MathUtils.lerp(0.15, Math.PI / 2.8, t); let Cy = this.Y_upper - this.L_rib * Math.cos(targetRibAngle); let Cz = this.L_rib * Math.sin(targetRibAngle);
+                let dy = Math.sqrt(this.strutLength * this.strutLength - Cz * Cz); let currentYLower = Cy - dy; let currentStrutAngle = Math.atan2(Cz, dy);
+                this.lowerHub.position.y = currentYLower; this.strutsGroup.position.y = currentYLower;
+                for(let i=0; i<32; i++) { this.ribsGroup.children[i].children[0].rotation.x = -targetRibAngle; this.strutsGroup.children[i].children[0].rotation.x = currentStrutAngle; }
+                this.updatePaper(targetRibAngle, this.Y_upper); this.needsThreadUpdate = true;
+            }
+            update() { if (!isIntroPlaying) { this.group.rotation.y -= 0.002; } if (this.needsThreadUpdate) { this.group.updateMatrixWorld(true); this.threadEngine.update(); this.needsThreadUpdate = false; } }
+        }
+
+        const boxVertexShader = `out vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position, 1.0); }`;
+        const boxFragmentShader = `
+            precision highp float; in vec2 vUv; out vec4 fragColor;
+            uniform sampler2D tUmbrella; uniform vec2 iResolution; uniform float iTime; uniform mat4 cameraWorldMatrix; uniform mat4 cameraProjectionMatrixInverse; uniform float uIntroFog;
+            #define FAR 150.0 \n #define PRECISION 0.01 \n #define time (iTime + 4.4) \n #define S(a, b, t) smoothstep(a, b, t)
+            vec3 N13(float p) { vec3 p3 = fract(vec3(p) * vec3(.1031,.11369,.13787)); p3 += dot(p3, p3.yzx + 19.19); return fract(vec3((p3.x + p3.y)*p3.z, (p3.x+p3.z)*p3.y, (p3.y+p3.z)*p3.x)); }
+            float N(float t) { return fract(sin(t*12345.564)*7658.76); } float Saw(float b, float t) { return S(0., b, t)*S(1., b, t); }
+            vec3 getEnv(vec3 dir) { float t = 0.5 * (dir.y + 1.0); return mix(vec3(0.54, 0.59, 0.64), vec3(0.75, 0.78, 0.82), t); }
+            float getLightning(float t) {
+                float realTime = t * 2.0; float cycle = 7.0; float id = floor(realTime / cycle); float localTime = realTime - id * cycle;
+                float seed = sin(id * 13.567 + 12.3) * 23421.631; float randomOffset = fract(seed); float strikeTime = 0.5 + randomOffset * (cycle - 2.0); float dt = localTime - strikeTime;
+                float flash = 0.0;
+                if (dt > 0.0 && dt < 2.0) { flash += exp(-dt * 40.0); float isActive = step(0.12, dt) * 0.8; flash += exp(-(dt - 0.12) * 50.0) * isActive; float isActive2 = step(0.25, dt) * 0.4; flash += exp(-(dt - 0.25) * 45.0) * isActive2; }
+                return flash * 30.0;
+            }
+            vec3 hash32(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yxz+33.33); return fract((p3.xxy+p3.yzz)*p3.zyx); }
+            float Ripples(vec2 uv, float t) {
+                vec2 id = floor(uv); vec2 f = fract(uv); float h = 0.0;
+                for(int j=-1; j<=1; j++) { for(int i=-1; i<=1; i++) {
+                    vec2 offset = vec2(float(i), float(j)); vec3 n = hash32(id + offset); if (fract(n.x * 143.19) < 0.85) continue;
+                    vec2 p = offset + (n.xy - 0.5) * 0.7; float d = length(f - p); float localTime = fract(n.z * 10.0 + t); float distToWave = d - localTime * 0.8; 
+                    float envelope = S(0.12, 0.0, abs(distToWave)); float ripple = sin(distToWave * 30.0) * envelope; float timeFade = S(0.8, 0.0, localTime) * S(0.0, 0.05, localTime); h += ripple * timeFade * n.z;
+                }} return h;
+            }
+            float DualRipples(vec2 uv, float t) { return Ripples(uv * 2.5, t) + Ripples(uv * 2.5 + 0.5, t * 1.1); }
+            vec2 DropLayer2(vec2 uv, float t) {
+                vec2 UV = uv; uv.y += t*0.75; vec2 a = vec2(6.0, 1.0); vec2 grid = a*2.; vec2 id = floor(uv*grid); float colShift = N(id.x); uv.y += colShift;
+                id = floor(uv*grid); vec3 n = N13(id.x*35.2+id.y*2376.1); vec2 st = fract(uv*grid)-vec2(.5, 0); float x = n.x-.5; float y = UV.y*20.;
+                float wiggle = sin(y+sin(y)); x += wiggle*(.5-abs(x))*(n.z-.5); x *= .7; float ti = fract(t+n.z); y = (Saw(.85, ti)-.5)*.9+.5;
+                vec2 p = vec2(x, y); float d = length((st-p)*a.yx); float mainDrop = S(.4, .0, d); float r = sqrt(S(1., y, st.y)); float cd = abs(st.x-x); float trail = S(.45*r, .15*r*r, cd); 
+                float trailFront = S(-.02, .02, st.y-y); trail *= trailFront*r*r; y = UV.y; float trail2 = S(.2*r, .0, cd); float droplets = max(0., (sin(y*(1.-y)*120.)-st.y))*trail2*trailFront*n.z;
+                y = fract(y*10.)+(st.y-.5); float dd = length(st-vec2(x, y)); droplets = S(.3, 0., dd); float m = mainDrop+droplets*r*trailFront; float isKeep = step(0.85, fract(n.x * 912.3 + n.y * 845.6));
+                m *= isKeep; trail *= isKeep; return vec2(m, trail);
+            }
+            float StaticDrops(vec2 uv, float t) { uv *= 3.0; vec2 id = floor(uv); uv = fract(uv)-.5; vec3 n = N13(id.x*107.45+id.y*3543.654); vec2 p = (n.xy-.5)*.7; float d = length(uv-p); float sparsity = step(0.96, fract(n.x * 342.11 + n.y * 731.42)); float fade = Saw(.025, fract(t+n.z)); float c = S(.6, 0., d) * fract(n.z*10.) * fade * sparsity; return c; }
+            vec2 Drops(vec2 uv, float t, float l0, float l1, float l2) { uv *= 0.55; float s = StaticDrops(uv, t)*l0; vec2 m1 = DropLayer2(uv, t)*l1; vec2 m2 = DropLayer2(uv*1.85, t)*l2; float c = s+m1.x+m2.x; c = S(.3, 1., c); return vec2(c, max(m1.y*l0, m2.y*l1)); }
+            void iBox( in vec3 rayO, in vec3 rayD, in vec3 rad, out vec4 nearInfo, out vec4 farInfo ) {
+                vec3 m = 1.0/rayD; vec3 n = m*rayO; vec3 k = abs(m)*rad; vec3 t1 = -n - k; vec3 t2 = -n + k; float tN = max( max( t1.x, t1.y ), t1.z ); float tF = min( min( t2.x, t2.y ), t2.z );
+                if( tN > tF || tF < 0.0) { nearInfo = vec4(9999.0); farInfo = vec4(9999.0); return; }
+                vec3 norN = -sign(rayD)*step(t1.yzx,t1.xyz)*step(t1.zxy,t1.xyz); vec3 norF = -sign(rayD)*step(t2.xyz,t2.yzx)*step(t2.xyz,t2.zxy); nearInfo = vec4(tN, norN); farInfo = vec4(tF, norF);
+            }
+            float sdCapsule( vec3 p, vec3 a, vec3 b, float r ) { vec3 pa = p - a, ba = b - a; float h = clamp( dot(pa,ba)/dot(ba,ba), 0.0, 1.0 ); return length( pa - ba*h ) - r; }
+            float mapRain(vec3 p) {
+                p.x -= p.y * 0.08; p.z -= p.y * 0.05; vec2 shadowCenter = (p.y - 1.5) * vec2(-0.08, -0.05); if(length(p.xz - shadowCenter) < 1.8 && p.y < 1.5) return 999.0; 
+                float density = 1.2; vec2 id = floor(p.xz / density); vec3 h = hash32(id * 37.0); vec2 randomOffset = (h.xy - 0.5) * density * 0.8; p.xz = fract(p.xz / density) * density - (density * 0.5) - randomOffset;
+                float speed = 15.0 + h.z * 12.0; p.y = mod( p.y + speed * time + h.x * 20.0, 9.9) - 4.95; float len = 0.05 + h.y * 0.2; float radius = 0.002 + h.z * 0.003;
+                float d = sdCapsule( p, vec3(0.0, len, 0.0), vec3(0.0, -len, 0.0), radius ); return h.x > 0.6 ? 999.0 : d;
+            }
+            void main() {
+                vec2 ndc = vUv * 2.0 - 1.0; vec4 target = cameraProjectionMatrixInverse * vec4(ndc.x, ndc.y, 1.0, 1.0); vec3 rayD = (cameraWorldMatrix * vec4(normalize(target.xyz / target.w), 0.0)).xyz; vec3 rayO = (cameraWorldMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+                vec3 boxSize = vec3(4.0, 5.0, 4.0); vec4 nearInfo, farInfo; iBox(rayO, rayD, boxSize, nearInfo, farInfo);
+                vec3 bgCol = getEnv(rayD); bgCol += vec3(0.85, 0.90, 1.0) * getLightning(time * 0.5) * 0.25; vec4 col = vec4(bgCol, 1.0); vec4 umbOriginal = textureLod(tUmbrella, vUv, 0.0); vec2 n2d = vec2(0.0); 
+                if(nearInfo.x < FAR) {
+                    vec3 nearPoint = rayO + rayD * nearInfo.x; vec3 nearNor = nearInfo.yzw; vec3 nor = nearNor; float dropMask = 0.0; float blurLevel = 0.0;
+                    if(nor.y > 0.5) { rayO = nearPoint - nearNor * 0.001; rayD = refract(rayD, nor, 0.998); } else {
+                        vec2 streakUV; vec3 tangent, bitangent;
+                        if (abs(nor.x) > 0.5) { streakUV = nearPoint.zy; tangent = vec3(0.0, 0.0, 1.0); bitangent = vec3(0.0, 1.0, 0.0); } else if (abs(nor.y) > 0.5) { streakUV = nearPoint.xz; tangent = vec3(1.0, 0.0, 0.0); bitangent = vec3(0.0, 0.0, 1.0); } else { streakUV = nearPoint.xy; tangent = vec3(1.0, 0.0, 0.0); bitangent = vec3(0.0, 1.0, 0.0); }
+                        if (abs(nor.y) < 0.5) {
+                            vec2 dropUV = streakUV * 1.1; float t_drop = time * 0.2; vec2 dropsData = Drops(dropUV, t_drop, 1.0, 1.0, 1.0); float c = dropsData.x;
+                            vec2 e = vec2(0.012, 0.0); float cx = Drops(dropUV + e, t_drop, 1.0, 1.0, 1.0).x; float cy = Drops(dropUV + e.yx, t_drop, 1.0, 1.0, 1.0).x;
+                            n2d = vec2(cx - c, cy - c) * 25.0; dropMask = S(0.0, 0.3, c) * 2.0; float maxBlur = 2.8; float minBlur = 1.2; float wipedBlur = max(0.0, maxBlur - dropsData.y * 12.0); blurLevel = mix(wipedBlur, minBlur, S(0.05, 0.2, c));
+                        } else if (nor.y < -0.5) { blurLevel = 1.0; }
+                        vec3 dropNormal = tangent * n2d.x + bitangent * n2d.y; nor = normalize(nor - dropNormal); rayO = nearPoint - nearNor * 0.001; rayD = refract(rayD, nor, 0.998); 
+                    }
+                    vec4 nearInfoBack, farInfoBack; iBox(rayO, rayD, boxSize, nearInfoBack, farInfoBack); vec3 farPoint = rayO + rayD * farInfoBack.x; vec3 farNor = farInfoBack.yzw;
+                    vec2 refUV = clamp(vUv - n2d * 0.06, 0.0, 1.0); vec4 umbWarped = textureLod(tUmbrella, refUV, blurLevel); vec3 innerBg = getEnv(rayD); vec3 emissiveGlow = vec3(0.0); float flash = getLightning(time * 0.5); innerBg += vec3(0.85, 0.90, 1.0) * flash * 0.25;
+                    if (farPoint.y > -4.99) {
+                        vec3 backNor = farNor; innerBg *= vec3(0.88, 0.90, 0.92); float backRim = pow(clamp(1.0 - dot(-rayD, backNor), 0.0, 1.0), 5.0); innerBg += vec3(0.7, 0.72, 0.75) * backRim * 0.25; 
+                        vec3 lightDirMain = normalize(vec3(0.5, 1.2, 0.8)); vec3 halfVec = normalize(lightDirMain - rayD); float backSpec = pow(max(dot(backNor, halfVec), 0.0), 32.0); innerBg += vec3(0.9, 0.92, 0.95) * backSpec * 0.8;
+                        vec3 flashHalf = normalize(vec3(0.0, 1.0, 0.0) - rayD); float flashSpec = pow(max(dot(backNor, flashHalf), 0.0), 16.0); innerBg += vec3(0.85, 0.88, 0.92) * flashSpec * flash * 0.6; 
+                    }
+                    if (farPoint.y < -4.99 || nearPoint.y < -4.99) {
+                        vec3 targetPoint = (nearPoint.y < -4.99) ? nearPoint : farPoint; vec3 targetNor = (nearPoint.y < -4.99) ? nearNor : -farNor; vec2 shadowCenter = (targetPoint.y - 1.5) * vec2(-0.08, -0.05); float umbrellaMask = S(1.2, 2.6, length(targetPoint.xz - shadowCenter)); float rippleStrength = mix(0.15, 1.0, umbrellaMask);
+                        vec2 dropUV = targetPoint.xz * 0.8; float c = DualRipples(dropUV, time * 0.5) * rippleStrength; vec2 e = vec2(0.01, 0.0); float cx = DualRipples(dropUV + e, time * 0.5) * rippleStrength; float cy = DualRipples(dropUV + e.yx, time * 0.5) * rippleStrength;
+                        vec2 fn2d = vec2(cx - c, cy - c) * 15.0; vec3 fTangent = vec3(1.0, 0.0, 0.0); vec3 fBitangent = vec3(0.0, 0.0, 1.0); vec3 fDropNor = fTangent * fn2d.x + fBitangent * fn2d.y;
+                        vec2 gridUV = targetPoint.xz * 3.0 - fn2d * 0.1; vec2 grid = abs(fract(gridUV - 0.5) - 0.5); float line = S(0.05, 0.0, min(grid.x, grid.y));
+                        emissiveGlow += vec3(0.2, 0.25, 0.3) * line * 0.5; emissiveGlow += vec3(0.5, 0.6, 0.7) * fn2d.x * (0.3 + flash * 1.5); vec3 finalTargetNor = normalize(targetNor - fDropNor);
+                        float spec = pow(max(dot(reflect(rayD, finalTargetNor), vec3(0.0, 1.0, 0.0)), 0.0), 32.0); emissiveGlow += vec3(0.85, 0.9, 0.95) * spec * (1.5 + flash * 3.0) * mix(0.3, 1.0, umbrellaMask);
+                    }
+                    vec3 finalInnerCol = innerBg + emissiveGlow; finalInnerCol = mix(finalInnerCol, umbWarped.rgb, umbWarped.a);
+                    float maxRainDist = distance(rayO, farPoint); float rt = 0.0; float rainAlpha = 0.0;
+                    for(int i=0; i<30; i++) { vec3 p = rayO + rayD * rt; float d = mapRain(p); if(d < PRECISION) { rainAlpha = 1.0; break; } rt += d; if(rt > maxRainDist) break; }
+                    if (rainAlpha > 0.0) { vec3 rainCol = vec3(0.75, 0.8, 0.85) * (0.5 + flash * 1.5); finalInnerCol = mix(finalInnerCol, rainCol, 0.4); }
+                    float baseF = 0.08 + dropMask * 0.3; float fresnel = baseF + (1.0 - baseF) * pow( 1.0 - max( dot( -rayD, nearNor ), 0.0), 2.5); vec3 glassReflection = getEnv(reflect(rayD, nearNor)) * 1.3; glassReflection += vec3(0.9, 0.95, 1.0) * flash * 0.6;
+                    if (nearNor.y <= 0.5) { glassReflection = mix(glassReflection, vec3( max( 0.0, dot( -nearNor, normalize(-nearPoint) ) ) ) * (0.5 + flash * 1.5), 0.4); } col.rgb = mix(finalInnerCol, glassReflection, fresnel);
+                } else { col.rgb = mix(bgCol, umbOriginal.rgb, umbOriginal.a); }
+                col.rgb *= 1.0 - dot(vUv - 0.5, vUv - 0.5) * 0.6; col.rgb = mix(col.rgb, vec3(0.635, 0.670, 0.710), uIntroFog); fragColor = vec4(col.rgb, 1.0);
+            }
+        `;
+
+        function init() {
+            const viewer = document.getElementById('viewer-section-mist');
+            renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c_mist'), antialias: true, alpha: true }); renderer.setSize(viewer.clientWidth, viewer.clientHeight); renderer.setPixelRatio(window.devicePixelRatio);
+            sceneUmbrella = new THREE.Scene(); sceneUmbrella.fog = new THREE.FogExp2(0xa2abb5, 0.025); sceneUmbrella.add(new THREE.HemisphereLight(0xffffff, 0xa2abb5, 1.2));
+            let dl = new THREE.DirectionalLight(0xffffff, 1.0); dl.position.set(10, 20, 15); sceneUmbrella.add(dl);
+            flashLight = new THREE.PointLight(0xaaddff, 0.0, 50); flashLight.position.set(0, 5, 0); sceneUmbrella.add(flashLight);
+            umbrella = new AuthenticUmbrella(); umbrella.group.position.y = -0.5; sceneUmbrella.add(umbrella.group); umbrella.setOpenProgress(0.0);
+            targetUmbrella = new THREE.WebGLRenderTarget(viewer.clientWidth, viewer.clientHeight, { minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, generateMipmaps: true });
+            sceneBox = new THREE.Scene(); cameraOrtho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+            const boxMaterial = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { tUmbrella: { value: targetUmbrella.texture }, iResolution: { value: new THREE.Vector2(viewer.clientWidth, viewer.clientHeight) }, iTime: { value: 0.0 }, cameraWorldMatrix: { value: new THREE.Matrix4() }, cameraProjectionMatrixInverse: { value: new THREE.Matrix4() }, uIntroFog: { value: 1.0 } }, vertexShader: boxVertexShader, fragmentShader: boxFragmentShader, depthWrite: false, depthTest: false });
+            boxQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), boxMaterial); sceneBox.add(boxQuad);
+            camera = new THREE.PerspectiveCamera(35, viewer.clientWidth / viewer.clientHeight, 0.1, 500); camera.position.set(0, 30, 90);
+            controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.05; controls.minDistance = 14.0; controls.maxDistance = 100.0; controls.target.set(0, 0, 0); controls.enabled = false;
+            window.addEventListener('resize', () => { camera.aspect = viewer.clientWidth / viewer.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(viewer.clientWidth, viewer.clientHeight); targetUmbrella.setSize(viewer.clientWidth, viewer.clientHeight); boxMaterial.uniforms.iResolution.value.set(viewer.clientWidth, viewer.clientHeight); });
+            setTimeout(() => { document.getElementById('intro-overlay').style.opacity = '0'; }, 100); 
+            
+            isRunning = true;
+            animate();
+        }
+
+        function animate() { 
+            if(!isRunning) return;
+            reqId = requestAnimationFrame(animate); 
+            let now = performance.now(); 
+            let time = now / 1000;
+
+            if (introStartTime === 0) introStartTime = now;
+
+            if (isIntroPlaying && camera) {
+                let elapsed = now - introStartTime; let progress = Math.min(elapsed / INTRO_DURATION, 1.0);
+                let ease = 1 - Math.pow(1 - progress, 3);
+                let currentRadius = THREE.MathUtils.lerp(80, 22, ease); let currentAngle = THREE.MathUtils.lerp(Math.PI * 1.25, 0, ease); let currentY = THREE.MathUtils.lerp(40, 0, ease); 
+                camera.position.x = currentRadius * Math.sin(currentAngle); camera.position.z = currentRadius * Math.cos(currentAngle); camera.position.y = currentY;
+                camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0);
+                
+                let fogFactor = THREE.MathUtils.lerp(1.0, 0.0, ease); boxQuad.material.uniforms.uIntroFog.value = fogFactor;
+                sceneUmbrella.fog.density = THREE.MathUtils.lerp(0.025, 0.00, ease);
+                
+                if (umbrella) { 
+                    let umbrellaProgress = 0.0; 
+                    if (progress > 0.65) { 
+                        let p = (progress - 0.65) / 0.30; p = Math.min(p, 1.0); umbrellaProgress = 1.0 - Math.pow(1.0 - p, 4.0); 
+                    } 
+                    umbrella.setOpenProgress(umbrellaProgress); 
+                }
+                
+                if (progress === 1.0) { 
+                    isIntroPlaying = false; controls.enabled = true; controls.update(); 
+                    UI_Manager.startNarrativeSequence(); 
+                }
+            } else if (controls) { 
+                controls.update(); 
+            }
+            
+            let flash = getLightningJS(time * 0.5); if(flashLight) flashLight.intensity = flash * 40.0; if(umbrella) umbrella.update(); 
+            if (camera) {
+                renderer.setRenderTarget(targetUmbrella); renderer.setClearColor(0x000000, 0); renderer.render(sceneUmbrella, camera); 
+                if (boxQuad && boxQuad.material.uniforms) {
+                    boxQuad.material.uniforms.iTime.value = time; boxQuad.material.uniforms.cameraWorldMatrix.value.copy(camera.matrixWorld); boxQuad.material.uniforms.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse);
+                }
+                renderer.setRenderTarget(null); renderer.render(sceneBox, cameraOrtho);
+            }
+        }
+        
+        function resume() { if(!isRunning) { isRunning = true; animate(); } }
+        function stop() { isRunning = false; cancelAnimationFrame(reqId); }
+        return { init, resume, stop };
+    })();
+
+    const CyberScene = (() => {
+        let canvas2d, gl; let progBufferA, progImage, vbo, fbo, fboTex; let targetWidth, targetHeight; let uA, uI;
+        let globalStartTime; let scene3d, camera3d, renderer3d; let umbrellas = []; let rainParticles, splashParticles, rainMat, splashMat, dropTexture; let reqId;
+        let isInitialized = false; let isRunning = false;
+
+        const vsSource = `#version 300 es\nin vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }`;
+        const fsBufferASource = `#version 300 es\nprecision highp float; uniform vec3 iResolution; uniform float iTime; out vec4 fragColor;
+            #define XTILT 8.\n#define YTILT -90.\n#define FOV 65.\n#define MIN_DIST 0.005\n#define MAX_DIST 80.\n#define MAX_STEPS 60\n#define saturate(x) clamp(x, 0., 1.)\n#define EPS vec3(0.001, 0.0, 0.0)
+            #define BGCOLOR vec3(0.20, 0.25, 0.30)\n#define WINDOWCOLOR vec3(0.12, 0.15, 0.18)\n#define FOG_COLOR vec3(0.60, 0.65, 0.70)\n#define BGUPPER vec3(0.55, 0.60, 0.65)\n#define BGLOWER vec3(0.70, 0.75, 0.80)
+            #define WINDOW_COLOR_0 vec3(0.10, 0.12, 0.15)\n#define WINDOW_COLOR_1 vec3(0.25, 0.30, 0.35)\n#define WINDOW_COLOR_2 vec3(0.75, 0.85, 0.90)\n#define WINDOW_COLOR_3 vec3(0.95, 0.85, 0.65)
+            #define STAR_COLOR vec3(0.40, 0.40, 0.40)\n#define FOG_SMALL vec3(0.65, 0.70, 0.75)
+            #define TOTAL_SCALES 5\n#define TOTAL_SIZES 5
+            #define INIT_SCALES vec2[TOTAL_SCALES] scales; scales[0] = vec2(16., 20.); scales[1] = vec2(10., 25.); scales[2] = vec2(20., 10.); scales[3] = vec2(8., 12.); scales[4] = vec2(16., 18.)
+            #define INIT_SIZES vec2[TOTAL_SIZES] sizes; sizes[0] = vec2(3., 1.); sizes[1] = vec2(2., 2.); sizes[2] = vec2(2.75, 1.25); sizes[3] = vec2(2., 2.); sizes[4] = vec2(2.75, 1.25)
+            float FBMRandom(vec2 st) { return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453); }
+            float FBMNoise(in vec2 st) { vec2 i = floor(st); vec2 f = fract(st); float a = FBMRandom(i); float b = FBMRandom(i + vec2(1.0, 0.0)); float c = FBMRandom(i + vec2(0.0, 1.0)); float d = FBMRandom(i + vec2(1.0, 1.0)); vec2 u = f * f * (3.0 - 2.0 * f); return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y; }
+            float FBM(vec2 st, float octaves) { float value = 0.; float amplitude = 0.5; for (float i = 0.; i < octaves; i++) { value += amplitude * FBMNoise(st); st *= 2.; amplitude *= .5; } return value; }
+            vec3 WindowFBM(vec2 uv) { vec2 st = uv * 2.; float time = iTime * 0.2; vec2 q = vec2(FBM(st + time, 4.), FBM(st + 1., 2.)); vec2 r = vec2(FBM(st + q + vec2(1.7, 9.2) + 0.15 * time, 2.), FBM(st + q + vec2(8.3, 2.8) + 0.126 * time, 2.)); float f = FBM(st + r, 4.); float next = saturate((f * f) * 4.); vec3 color = mix(WINDOW_COLOR_0, WINDOW_COLOR_1, next); next = saturate(length(q)); color = mix(color, WINDOW_COLOR_2, next); next = saturate(length(r.x)); color = mix(color, WINDOW_COLOR_3, next); return mix(WINDOWCOLOR, color, saturate(f * f * f + 0.6 * f * f + 0.5 * f)); }
+            vec3 TriW(vec3 normal) { vec3 triW = abs(normal); return triW / (triW.x + triW.y + triW.z); }
+            float sdBox(in vec2 p, in vec2 b) { vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); } float sdBox(const in vec3 p, const in vec4 b) { vec3 d = abs(p) - b.xyz; return min(max(d.x, max(d.y, d.z)), 0.0) + length(max(d, 0.0)) - b.w; }
+            float hash12(vec2 p) { vec3 p3  = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+            float Grid(vec2 uv, vec2 scale) { vec2 st = fract(uv) * scale; vec2 fpos = fract(st); vec2 ipos = floor(st); float grid = saturate(sign(sdBox(fpos, vec2(0.9, .8)))); float borders = max(max(step(scale.y - 1., ipos.y), step(ipos.y, 0.)), max(step(scale.x - 1., ipos.x), step(ipos.x, 0.))); float noise = hash12(floor(uv * scale)); return max(max(borders, grid), step(0.6, noise)); }
+            int WrappedType(float type) { return int(mod(type, float(TOTAL_SCALES))); } vec2 GetScale(float type) { INIT_SCALES; return scales[WrappedType(type)]; }
+            float CubeDist(vec3 p, out float type) { type = 0.; INIT_SIZES; vec2 size = sizes[0]; float scene = sdBox(p + vec3(-1., size.x, 0.), vec4(1., size.y, .5, 0.)); size = sizes[3]; float c0 = sdBox(p + vec3(1., size.x, 0.), vec4(1., size.y, .5, 0.)); type = scene < c0? type : 3.; scene = min(scene, c0); size = sizes[1]; float c1 = sdBox(p + vec3(-3., size.x, 0.), vec4(1., size.y, .5, 0.)); type = scene < c1? type : 1.; scene = min(scene, c1); size = sizes[2]; float c2 = sdBox(p + vec3(-5., size.x, 0.), vec4(1., size.y, .5, 0.)); type = scene < c2? type : 2.; scene = min(scene, c2); size = sizes[3]; float c3 = sdBox(p + vec3(-1., size.x, -4.), vec4(1., size.y, .5, 0.)); type = scene < c3? type : 3.; scene = min(scene, c3); size = sizes[0]; float c35 = sdBox(p + vec3(1., size.x, -4.), vec4(1., size.y, .5, 0.)); type = scene < c35? type : 0.; scene = min(scene, c35); size = sizes[4]; float c4 = sdBox(p + vec3(-3., size.x, -4.), vec4(1., size.y, .5, 0.)); type = scene < c4? type : 4.; scene = min(scene, c4); size = sizes[0]; float c5 = sdBox(p + vec3(-5., size.x, -4.), vec4(1., size.y, .5, 0.)); type = scene < c5? type : 5.; scene = min(scene, c5); return scene; }
+            float CubeBack(vec3 p, out float type) { type = 1.; INIT_SIZES; float scene = sdBox(p + vec3(-12., 2., -1.), vec4(1., 2., 1., 0.)); vec2 size = sizes[2]; float c2 = sdBox(p + vec3(-12., size.x, -3.), vec4(1., size.y, 1., 0.)); type = scene < c2? type : 2.; scene = min(scene, c2); size = sizes[3]; float c3 = sdBox(p + vec3(-12., size.x, -5.), vec4(1., size.y, 1., 0.)); type = scene < c3? type : 3.; scene = min(scene, c3); size = sizes[4]; float c4 = sdBox(p + vec3(-12., size.x - 0.25, 1.), vec4(1., size.y + 0.26, 1., 0.)); type = scene < c4? type : 4.; scene = min(scene, c4); return scene; }
+            float GetNormalDist(vec3 p) { return sdBox(p + vec3(-2., 2., 0.), vec4(4., 2., .5, 0.)); } float MapDist(vec3 p) { float d1, d2; return min(CubeDist(p, d1), CubeBack(p, d2)); }
+            float CastRay(vec3 pos, vec3 dir) { float d = 0.0; for(int i = 0; i < MAX_STEPS; i++) { float dist = MapDist(pos + dir * d); if (abs(dist) < 0.005) break; if (d > MAX_DIST) { d = MAX_DIST + 1.0; break; } d += dist; } return d; }
+            float noiseFloat(vec2 p) { p = fract(p * vec2(1000. * 0.2135, 1000. * 0.9701)); return fract((p.x + dot(p, p + 548.23)) * p.y); } vec2 noiseVector(vec2 p) { return vec2(noiseFloat(p), noiseFloat(p + noiseFloat(p))); } vec2 GetPos(vec2 id, vec2 offsets, float time) { vec2 n = noiseVector(id + offsets) * 500. * ((8000. + time) / 50000.); return (sin(n) * 0.9) + offsets; }
+            float Stars(vec2 uv, float time, float gain) { uv -= 1.; uv *= 10.; vec2 gv = fract(uv) - 0.5; vec2 id = floor(uv); float m = 0.; for (float y = -1.; y <= 1.; y++) { for (float x = -1.; x <= 1.; x++) { vec2 p = GetPos(id, vec2(x, y), time); vec2 j = (p - gv) * 2.0; float sparkle = 0.1/dot(j, j) * (gain / (8000.0 + time)); m += sparkle * (sin(((8000.0 + time)+p.x)* 0.5)*0.5 + 0.9); } } return m; }
+            float Voronoi(vec2 uv) { vec2 i = floor(uv); vec2 f = fract(uv); float d = 64.; for(float y = -1.; y <= 1.; ++y) { for (int x = -1; x <= 1; ++x) { vec2 b = vec2(x, y); float vNoise = fract(sin(dot(i + b, vec2(101.936, 96.454))) * 100000.0); vec2 c = b + vNoise - f; d = min(d, dot(c, c)); } } return sqrt(d); }
+            vec3 Background(vec2 uv) { uv.y += 0.5; float bgBlend = smoothstep(0.4, 0.6, uv.y) * Voronoi(uv * vec2(2., 1.) + vec2(0.2, 0.05) * iTime); vec3 col = mix(BGLOWER, BGUPPER * 1.5, saturate(bgBlend)); col = mix(col, STAR_COLOR * 5., saturate(Stars(uv * 2., 0., 100.))); return mix(col, FOG_SMALL, step(uv.y, 0.35)); }
+            vec3 rayDirection(float fieldOfView, vec2 size, vec2 uv) { vec2 xy = uv - size / 2.0; return normalize(vec3(xy, -(size.y / tan(radians(fieldOfView) / 2.0)))); }
+            vec3 RotateX(vec3 dir, float degrees) { float c = cos(radians(degrees)), s = sin(radians(degrees)); return (vec4(dir, 1.) * mat4(1.,0.,0.,0., 0.,c,-s,0., 0.,s,c,0., 0.,0.,0.,1.)).xyz; } vec3 RotateY(vec3 dir, float degrees) { float c = cos(radians(degrees)), s = sin(radians(degrees)); return (vec4(dir, 1.) * mat4(c,0.,s,0., 0.,1.,0.,0., -s,0.,c,0., 0.,0.,0.,1.)).xyz; }  
+            void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+                vec2 uv = (fragCoord.xy - 0.5 * iResolution.xy) / iResolution.y; vec3 dir = rayDirection(FOV, iResolution.xy, fragCoord.xy); dir = RotateY(RotateX(dir, XTILT), YTILT);
+                vec3 p = vec3(-5.5, -3.95, 2.); vec3 bg = Background(uv); vec3 col = vec3(-1.); float d = CastRay(p, dir); float y = fragCoord.y / iResolution.y;
+                if (d < MAX_DIST) {
+                    vec3 hit = p + dir * d; float type1 = 0.; float d1 = CubeDist(hit, type1); float type2 = 0.; float d2 = CubeBack(hit, type2);
+                    vec3 normal = normalize(vec3( GetNormalDist(hit + EPS.xyy) - GetNormalDist(hit - EPS.xyy), GetNormalDist(hit + EPS.yxy) - GetNormalDist(hit - EPS.yxy), GetNormalDist(hit + EPS.yyx) - GetNormalDist(hit - EPS.yyx)));
+                    float blend = saturate(smoothstep(-0.5, 0.9, hit.y + 3.)); vec3 buildingColor = mix(FOG_COLOR, BGCOLOR, blend); vec3 windowColor = mix(FOG_COLOR, WindowFBM(hit.xy), blend);
+                    if (d1 < d2) { int wType = WrappedType(type1); vec2 buildUV = hit.xy * 0.5; if (wType == 1 || wType == 3) buildUV.y *= .5; if (wType == 2 || wType == 4) { buildUV.y *= .75; buildUV.y += 0.5; } float grid = Grid(buildUV, GetScale(type1)); col = mat3(buildingColor, buildingColor, mix(windowColor, buildingColor, grid)) * TriW(normal); } else { vec2 backUV = hit.zy * 0.5; if (type2 == 1. || type2 == 3.) backUV.y *= .5; if (type2 == 2.) { backUV.y *= .75; backUV.y += 0.5; } if (type2 == 4.) { backUV.y *= 0.6; backUV.y += 1.25; } col = mix(windowColor, buildingColor, Grid(backUV, GetScale(type2))); }
+                } else { col = bg; }
+                col = mix(FOG_SMALL, col, smoothstep(0.2, 0.75, y + 0.15));  fragColor = vec4(col, 1.0);
+            }
+            void main() { mainImage(fragColor, gl_FragCoord.xy); }
+        `;
+        const fsImageSource = `#version 300 es\nprecision highp float; uniform vec3 iResolution; uniform float iTime; uniform sampler2D iChannel0; out vec4 fragColor; #define saturate(x) clamp(x, 0., 1.)
+            float nrand(float x, float y) { return fract(sin(dot(vec2(x, y), vec2(12.9898, 78.233))) * 43758.5453); }
+            void mainImage( out vec4 fragColor, in vec2 fragCoord ) {
+                vec2 uv = fragCoord / iResolution.xy; float jitter = nrand(uv.y, iTime / 20.) * 2. - 1.; uv.x += jitter * step(0.0, abs(jitter)) * 0.00075;
+                vec3 col = texture(iChannel0, uv).rgb; float luma = dot(col, vec3(0.2126, 0.7152, 0.0722)); col = (vec3(luma) + vec3(1.1) * (col - vec3(luma))) * 1.0;
+                vec2 texel = 1. / iResolution.xy; float n = fract(cos((sin(uv.x / texel.x) * uv.y / texel.y + iTime * 0.01) * 89.) * 343.4);
+                col = mix(col, saturate(min(col, vec3(n))), 0.15); float vignette = saturate(pow(length(uv * 2. - 1.), 3.) * 0.25); col = mix(col, col * vec3(0.05, 0.2, 0.45), vignette); fragColor = vec4(col, 1.0);
+            }
+            void main() { mainImage(fragColor, gl_FragCoord.xy); }
+        `;
+        
+        function compileShader(glContext, source, type) { const shader = glContext.createShader(type); glContext.shaderSource(shader, source); glContext.compileShader(shader); return shader; }
+        function createProgram(glContext, vs, fs) { const p = glContext.createProgram(); glContext.attachShader(p, compileShader(glContext, vs, glContext.VERTEX_SHADER)); glContext.attachShader(p, compileShader(glContext, fs, glContext.FRAGMENT_SHADER)); glContext.linkProgram(p); return p; }
+        function setupAttrs(prog) { const loc = gl.getAttribLocation(prog, "position"); gl.enableVertexAttribArray(loc); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0); }
+        function resizeShader() {
+            const scale = 0.75; targetWidth = Math.floor(window.innerWidth * scale); targetHeight = Math.floor(window.innerHeight * scale);
+            canvas2d.width = targetWidth; canvas2d.height = targetHeight;
+            gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, targetWidth, targetHeight, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fboTex, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        }
+        function renderShader(time) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, targetWidth, targetHeight); gl.useProgram(progBufferA); setupAttrs(progBufferA);
+            gl.uniform3f(uA.res, targetWidth, targetHeight, 1.0); gl.uniform1f(uA.time, time); gl.drawArrays(gl.TRIANGLES, 0, 6);
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, targetWidth, targetHeight); gl.useProgram(progImage); setupAttrs(progImage);
+            gl.uniform3f(uI.res, targetWidth, targetHeight, 1.0); gl.uniform1f(uI.time, time); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(uI.ch0, 0); gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
+
+        const SPLASH_COUNT = 1500; let splashVel = new Float32Array(SPLASH_COUNT * 3); let splashLife = new Float32Array(SPLASH_COUNT);
+        
+        class WalkingUmbrella {
+            constructor(colorHex, scale, index) {
+                this.group = new THREE.Group(); this.scale = scale; this.group.scale.setScalar(scale);
+                this.appearTime = 2.0 + index * 0.3 + Math.random() * 2.0; this.openness = 0.0; this.group.visible = false;
+                this.woodMat = new THREE.MeshStandardMaterial({ color: 0x4a3525, roughness: 0.8, metalness: 0.0, transparent: true, opacity: 0.0 });
+                // 修复警告：移除旧版可能不兼容的 thickness 属性，靠 transmission 和透明度控制质感
+                this.paperMat = new THREE.MeshPhysicalMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.1, metalness: 0.05, roughness: 0.8, transmission: 0.4, clearcoat: 1.0, clearcoatRoughness: 0.05, ior: 1.52, side: THREE.DoubleSide, depthWrite: true, transparent: true, opacity: 0.0 });
+                this.targetPaperOpacity = 0.95; this.buildGeometry(); this.baseX = -4.0 + Math.random() * 20.0; this.baseZ = 0.4 + Math.random() * 3.8; 
+                let heightVariation = (Math.random() - 0.5) * 0.08; this.baseY = -4.4 + (3.0 * this.scale) + heightVariation; this.group.position.set(this.baseX, this.baseY, this.baseZ);
+                this.speed = 0.003 + Math.random() * 0.008; let dir = Math.random() > 0.5 ? 1 : -1; this.vx = dir * this.speed; this.vz = (Math.random() - 0.5) * 0.003;
+                this.stepPhase = Math.random() * Math.PI * 2; this.gaitRatio = 0.8 + Math.random() * 0.4;  this.bobAmp = 0.012 + Math.random() * 0.006; this.swayAmp = 0.008 + Math.random() * 0.006; 
+                this.colX = 0; this.colZ = 0; this.group.rotation.order = 'YXZ'; this.updateUmbrellaShape(0.0);
+            }
+            buildGeometry() {
+                const apexY = 1.8, ribLength = 2.44, strutLength = 1.2; this.numRibs = 28;
+                const poleGeo = new THREE.CylinderGeometry(0.035, 0.035, 5.0, 16); poleGeo.translate(0, -0.5, 0); const pole = new THREE.Mesh(poleGeo, this.woodMat); this.group.add(pole);
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.15, 16), this.woodMat); cap.position.y = apexY + 0.05; this.group.add(cap);
+                this.runnerPivot = new THREE.Group(); this.group.add(this.runnerPivot); let runnerMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.3, 16), this.woodMat); this.runnerPivot.add(runnerMesh);
+                let ribGroup = new THREE.Group(); ribGroup.position.y = apexY; this.group.add(ribGroup); this.ribPivots = []; this.strutPivots = [];
+                for (let i = 0; i < this.numRibs; i++) {
+                    let angle = (i / this.numRibs) * Math.PI * 2; let ribSlice = new THREE.Group(); ribSlice.rotation.y = angle; 
+                    let ribPivot = new THREE.Group(); let ribGeo = new THREE.CylinderGeometry(0.012, 0.008, ribLength, 6); ribGeo.translate(0, -ribLength / 2, 0); let rib = new THREE.Mesh(ribGeo, this.woodMat); ribPivot.add(rib); ribSlice.add(ribPivot); ribGroup.add(ribSlice); this.ribPivots.push(ribPivot);
+                    let strutSlice = new THREE.Group(); strutSlice.rotation.y = angle; let strutPivot = new THREE.Group(); strutPivot.position.set(0.065, 0.1, 0); let strutGeo = new THREE.CylinderGeometry(0.008, 0.008, strutLength, 6); strutGeo.translate(0, strutLength / 2, 0); let strut = new THREE.Mesh(strutGeo, this.woodMat); strutPivot.add(strut); strutSlice.add(strutPivot); this.runnerPivot.add(strutSlice); this.strutPivots.push(strutPivot);
+                }
+                this.paperGeo = new THREE.CylinderGeometry(1, 1, 1, this.numRibs * 2, 1, true); this.paperGeo.translate(0, -0.5, 0); this.paperPos = this.paperGeo.attributes.position; this.paperAngle = new Float32Array(this.paperPos.count); this.paperIsTop = new Uint8Array(this.paperPos.count); this.paperIsFold = new Uint8Array(this.paperPos.count);
+                for(let i=0; i<this.paperPos.count; i++) { let x = this.paperPos.getX(i), z = this.paperPos.getZ(i); let angle = Math.atan2(z, x); this.paperAngle[i] = angle; this.paperIsTop[i] = this.paperPos.getY(i) === 0 ? 1 : 0; this.paperIsFold[i] = Math.abs(Math.round(angle / (Math.PI / this.numRibs)) % 2) === 1 ? 1 : 0; }
+                const paper = new THREE.Mesh(this.paperGeo, this.paperMat); paper.name = "UmbrellaPaper"; ribGroup.add(paper); this.group.traverse(child => { if (child.isMesh) child.frustumCulled = false; });
+            }
+            updateUmbrellaShape(openness) {
+                const apexY = 1.8, ribLength = 2.44, strutLength = 1.2, attachRatio = 0.45; 
+                let theta = 0.15 + openness * (1.35 - 0.15); let R = ribLength * Math.sin(theta), H = ribLength * Math.cos(theta);
+                let attachY_global = apexY - ribLength * attachRatio * Math.cos(theta); let attachR = ribLength * attachRatio * Math.sin(theta); let spanR = attachR - 0.065; 
+                let dy = Math.sqrt(Math.max(strutLength * strutLength - spanR * spanR, 0.001)); this.runnerPivot.position.y = attachY_global - dy - 0.1; let strutAngle = Math.asin(spanR / strutLength);
+                for(let i=0; i<this.numRibs; i++) { this.ribPivots[i].rotation.z = theta; this.strutPivots[i].rotation.z = -strutAngle; }
+                const paperCoverage = 0.975; const paper_R = R * paperCoverage; const paper_H = H * paperCoverage; const paper_R_rib = paper_R - 0.005; const stretched_R_fold = paper_R_rib * Math.cos(Math.PI / this.numRibs);
+                for(let i=0; i<this.paperPos.count; i++) {
+                    let angle = this.paperAngle[i], isTop = this.paperIsTop[i], isFold = this.paperIsFold[i]; let targetR = paper_R_rib; if (isFold) { let tightR = 0.045; targetR = tightR + openness * (stretched_R_fold - tightR); }
+                    let currentR = isTop ? 0.045 : targetR; let currentY = isTop ? 0 : -paper_H; this.paperPos.setXYZ(i, Math.cos(angle) * currentR, currentY, Math.sin(angle) * currentR);
+                }
+                this.paperPos.needsUpdate = true; this.paperGeo.computeVertexNormals();
+            }
+            update(time) {
+                let moveMagnitude = Math.abs(this.vx); this.stepPhase += moveMagnitude * 10.0 * this.gaitRatio; let stumblePulse = Math.pow(Math.max(0, Math.sin(this.stepPhase * 0.5 + (this.baseX + this.baseZ))), 8.0);
+                let surge = 1.0 + Math.sin(this.stepPhase * 2.0) * 0.15 - stumblePulse * 0.4; this.baseX += this.vx * surge; this.baseZ += this.vz * surge; this.baseX += this.colX; this.baseZ += this.colZ; this.colX *= 0.8; this.colZ *= 0.8;
+                if (this.baseX > 22.0) { this.baseX = -7.0; this.baseZ = 0.4 + Math.random() * 3.8; this.colX = 0; this.colZ = 0; } else if (this.baseX < -7.0) { this.baseX = 22.0; this.baseZ = 0.4 + Math.random() * 3.8; this.colX = 0; this.colZ = 0; }
+                if (this.baseZ > 4.2) { this.baseZ = 4.2; this.vz *= -1; } if (this.baseZ < 0.4) { this.baseZ = 0.4; this.vz *= -1; }
+                let terrainBump = Math.sin(this.baseX * 4.0) * Math.cos(this.baseZ * 3.0) * 0.012; let distToCam = Math.max(0, this.baseX - (-5.5)); let depthDrop = distToCam * 0.025; 
+                let primaryBob = Math.abs(Math.cos(this.stepPhase)), secondaryBob = Math.sin(this.stepPhase * 0.5) * 0.2; let baseBob = (primaryBob + secondaryBob) * this.bobAmp; let bobY = baseBob + terrainBump - (stumblePulse * 0.02) - depthDrop;
+                this.group.position.set(this.baseX, this.baseY + bobY, this.baseZ);
+                let moveAngle = Math.atan2(this.vz, this.vx); let stumbleSway = stumblePulse * 0.04; let swayRoll = Math.sin(this.stepPhase) * this.swayAmp + stumbleSway; let swayPitch = Math.cos(this.stepPhase * 2.0) * (this.swayAmp * 0.8) + 0.1 + (stumblePulse * 0.02); let twist = Math.sin(this.stepPhase) * 0.03;
+                this.group.rotation.set(swayRoll, -moveAngle + twist, -swayPitch); 
+                if (time < this.appearTime) { this.group.visible = false; return; } this.group.visible = true;
+                let fadeProgress = Math.min(1.0, (time - this.appearTime) * 1.25); if (this.woodMat.opacity !== fadeProgress) { this.woodMat.opacity = fadeProgress; this.paperMat.opacity = fadeProgress * this.targetPaperOpacity; }
+                let openTime = time - this.appearTime - 0.5; if (openTime > 0) { let openProgress = Math.max(0.0, Math.min(1.0, openTime / 1.0)); let easeOutQuart = 1 - Math.pow(1 - openProgress, 4); if (Math.abs(this.openness - easeOutQuart) > 0.001) { this.openness = easeOutQuart; this.updateUmbrellaShape(this.openness); } }
+            }
+        }
+
+        function createRain3d() {
+            const canvas = document.createElement('canvas'); canvas.width = 32; canvas.height = 32; const ctx = canvas.getContext('2d'); const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16); grad.addColorStop(0, 'rgba(200, 220, 255, 1)'); grad.addColorStop(0.2, 'rgba(150, 200, 255, 0.5)'); grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(16, 16, 16, 0, Math.PI * 2); ctx.fill(); dropTexture = new THREE.CanvasTexture(canvas);
+            const dropCount = 800; const rainGeo = new THREE.BufferGeometry(); const rainPos = new Float32Array(dropCount * 6); 
+            for(let i = 0; i < dropCount; i++) { let x = -15 + Math.random() * 30, y = -5 + Math.random() * 25, z = -20 + Math.random() * 25; rainPos[i*6] = x; rainPos[i*6+1] = y; rainPos[i*6+2] = z; rainPos[i*6+3] = x + 0.02; rainPos[i*6+4] = y + 0.6;  rainPos[i*6+5] = z; }
+            rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3)); rainMat = new THREE.LineBasicMaterial({ color: 0x88ccff, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }); rainParticles = new THREE.LineSegments(rainGeo, rainMat); scene3d.add(rainParticles);
+            const splashGeo = new THREE.BufferGeometry(); const splashPosArray = new Float32Array(SPLASH_COUNT * 3); for(let i=0; i<SPLASH_COUNT*3; i++) splashPosArray[i] = 9999; splashGeo.setAttribute('position', new THREE.BufferAttribute(splashPosArray, 3));
+            splashMat = new THREE.PointsMaterial({ color: 0xccddff, size: 0.004, map: dropTexture, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }); splashParticles = new THREE.Points(splashGeo, splashMat); scene3d.add(splashParticles);
+        }
+
+        function initThreeJS() {
+            const canvas3d = document.getElementById('c_cyber'); renderer3d = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true }); renderer3d.setSize(window.innerWidth, window.innerHeight); renderer3d.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer3d.outputEncoding = THREE.sRGBEncoding;
+            scene3d = new THREE.Scene(); scene3d.fog = new THREE.FogExp2(0x65707a, 0.07); scene3d.add(new THREE.HemisphereLight(0x8c97a3, 0x1a2026, 0.6));
+            let streetLight = new THREE.DirectionalLight(0x00ffff, 0.6); streetLight.position.set(5, 10, -5); scene3d.add(streetLight); let neonLight = new THREE.DirectionalLight(0xff0055, 0.4); neonLight.position.set(-5, 8, 5); scene3d.add(neonLight);
+            createRain3d();
+            
+            const traditionalColors = [ 0xcc3333, 0xd4a373, 0x32697a, 0xd4a373, 0xeae0c8, 0x15171b, 0x3a5f5f, 0xd4a373, 0x381a1a, 0xcc3333, 0xeae0c8, 0x291d13, 0x8a181a, 0xdea043, 0x7b8b6f, 0x4f6f46, 0x1661ab, 0x224b5e, 0xda828c, 0x995588 ]; 
+            for (let i = 0; i < 25; i++) { 
+                let color = traditionalColors[i % traditionalColors.length]; let scale = Math.random() * 0.05 + 0.15; 
+                let umbrella = new WalkingUmbrella(color, scale, i); umbrellas.push(umbrella); scene3d.add(umbrella.group);
+            }
+
+            camera3d = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.01, 100);
+            camera3d.position.set(-5.5, -3.95, 2.0); camera3d.rotation.order = 'YXZ'; camera3d.rotation.y = THREE.MathUtils.degToRad(-90); camera3d.rotation.x = THREE.MathUtils.degToRad(8); 
+            window.addEventListener('resize', () => { camera3d.aspect = window.innerWidth / window.innerHeight; camera3d.updateProjectionMatrix(); renderer3d.setSize(window.innerWidth, window.innerHeight); });
+        }
+        
+        function animateLoop() {
+            if(!isRunning) return;
+            reqId = requestAnimationFrame(animateLoop); const time = (performance.now() - globalStartTime) / 1000.0; renderShader(time);
+            let rainFade = Math.min(1.0, time / 4.0); if (rainMat) rainMat.opacity = 0.35 * rainFade; if (splashMat) splashMat.opacity = 0.9 * rainFade;
+            if (rainParticles) {
+                const positions = rainParticles.geometry.attributes.position.array;
+                for(let i = 0; i < positions.length; i += 6) {
+                    let dropSpeed = 0.5 + (i % 5) * 0.1; positions[i+1] -= dropSpeed; positions[i+4] -= dropSpeed; positions[i] -= dropSpeed * 0.05; positions[i+3] -= dropSpeed * 0.05;
+                    if(positions[i+1] < -15) { let newX = -15 + Math.random() * 30, newY = 15 + Math.random() * 10, newZ = -20 + Math.random() * 25; positions[i] = newX; positions[i+1] = newY; positions[i+2] = newZ; positions[i+3] = newX + 0.02; positions[i+4] = newY + 0.6; positions[i+5] = newZ; }
+                } rainParticles.geometry.attributes.position.needsUpdate = true;
+            }
+            if (splashParticles && umbrellas.length > 0) {
+                const sPos = splashParticles.geometry.attributes.position.array;
+                for(let i = 0; i < SPLASH_COUNT; i++) {
+                    if (splashLife[i] > 0) {
+                        sPos[i*3] += splashVel[i*3]; sPos[i*3+1] += splashVel[i*3+1]; sPos[i*3+2] += splashVel[i*3+2]; splashVel[i*3+1] -= 0.0015; splashLife[i] -= 0.15; 
+                        if(splashLife[i] <= 0) { sPos[i*3] = 9999; sPos[i*3+1] = 9999; sPos[i*3+2] = 9999; }
+                    } else {
+                        if (Math.random() < 0.15) {
+                            let u = umbrellas[Math.floor(Math.random() * umbrellas.length)];
+                            if (u && u.group && u.group.visible && u.openness > 0.8) {
+                                let r_local = Math.sqrt(Math.random()) * 2.3; let theta = Math.random() * Math.PI * 2; let lx = Math.cos(theta) * r_local, lz = Math.sin(theta) * r_local, ly = 1.8 - (r_local / 2.3) * 0.52 + 0.01; 
+                                let pt = new THREE.Vector3(lx * u.scale, ly * u.scale, lz * u.scale); pt.applyEuler(u.group.rotation); pt.add(u.group.position); sPos[i*3] = pt.x; sPos[i*3+1] = pt.y; sPos[i*3+2] = pt.z;
+                                let vel = new THREE.Vector3(lx, 0, lz).normalize().multiplyScalar(0.008); vel.applyEuler(u.group.rotation); splashVel[i*3] = vel.x + u.vx * 0.5; splashVel[i*3+1] = 0.005; splashVel[i*3+2] = vel.z + u.vx * 0.5; splashLife[i] = 1.0;
+                            }
+                        }
+                    }
+                } splashParticles.geometry.attributes.position.needsUpdate = true;
+            }
+            for (let i = 0; i < umbrellas.length; i++) {
+                for (let j = i + 1; j < umbrellas.length; j++) {
+                    let u1 = umbrellas[i], u2 = umbrellas[j]; let dx = u1.baseX - u2.baseX, dz = u1.baseZ - u2.baseZ; let distSq = dx * dx + dz * dz; let minDist = (u1.scale + u2.scale) * 2.2; 
+                    if (distSq < minDist * minDist && distSq > 0.0001) {
+                        let dist = Math.sqrt(distSq), overlap = minDist - dist, nx = dx / dist, nz = dz / dist; if (Math.abs(nz) < 0.3) { nz = (u1.baseZ > u2.baseZ) ? 0.8 : -0.8; }
+                        let forceX = nx * overlap * 0.3, forceZ = nz * overlap * 1.5; u1.colX += forceX; u1.colZ += forceZ; u2.colX -= forceX; u2.colZ -= forceZ;
+                    }
+                }
+            }
+            umbrellas.forEach(u => u.update(time)); 
+            if (renderer3d && scene3d && camera3d) renderer3d.render(scene3d, camera3d);
+        }
+        
+        function start() {
+            if (!isInitialized) {
+                canvas2d = document.getElementById('glcanvas_cyber'); gl = canvas2d.getContext('webgl2', { antialias: false });
+                progBufferA = createProgram(gl, vsSource, fsBufferASource); progImage = createProgram(gl, vsSource, fsImageSource); vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+                fbo = gl.createFramebuffer(); fboTex = gl.createTexture(); window.addEventListener('resize', resizeShader);
+                uA = { res: gl.getUniformLocation(progBufferA, "iResolution"), time: gl.getUniformLocation(progBufferA, "iTime") }; uI = { res: gl.getUniformLocation(progImage, "iResolution"), time: gl.getUniformLocation(progImage, "iTime"), ch0: gl.getUniformLocation(progImage, "iChannel0") };
+                resizeShader(); initThreeJS(); 
+                globalStartTime = performance.now();
+                isInitialized = true;
+            }
+            if (!isRunning) { isRunning = true; animateLoop(); }
+        }
+        function stop() { isRunning = false; cancelAnimationFrame(reqId); }
+        return { start, stop };
+    })();
+
+    const TwinScene = (() => {
+        let scene, camera, renderer, controls;
+        let umbrella, coreLight; 
+        
+        let explodeState = 0; let targetExplodeState = 0;
+        let foldState = 0; let targetFoldState = 0;
+        
+        let targetCameraPos = new THREE.Vector3(0, 1.5, 12.0);
+        let isCameraAutoMoving = false; 
+
+        let raycaster = new THREE.Raycaster(); let mouse = new THREE.Vector2();
+        let isPaintingMode = false; let isPointerDown = false;
+        let hoveredPartId = null; let brushR = 30, brushG = 30, brushB = 30;
+        let reqId;
+        let isInitialized = false;
+        let isRunning = false;
+
+        function setBrushColor(r, g, b, el) {
+            brushR = r; brushG = g; brushB = b;
+            document.querySelectorAll('#scene-twin .color-btn').forEach(btn => btn.classList.remove('active'));
+            if (el) el.classList.add('active');
+        }
+
+        function triggerState(action, id, camX, camY, camZ) {
+            document.querySelectorAll('#scene-twin .nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`nav-${id}`).classList.add('active');
+
+            document.querySelectorAll('#scene-twin .subtitle').forEach(el => el.classList.remove('active'));
+            document.getElementById(`sub-${id}`).classList.add('active');
+
+            if (action === 'fold') { targetFoldState = targetFoldState === 0 ? 1 : 0; targetExplodeState = 0; } 
+            else if (action === 'explode') { targetExplodeState = targetExplodeState === 0 ? 1 : 0; targetFoldState = 0; } 
+            else { targetExplodeState = 0; targetFoldState = 0; }
+
+            if (action === 'paint') {
+                isPaintingMode = true; targetFoldState = 0; targetExplodeState = 0;
+                document.getElementById('color-palette').classList.add('show');
+            } else {
+                isPaintingMode = false; controls.enabled = true;
+                document.getElementById('color-palette').classList.remove('show');
+            }
+            targetCameraPos.set(camX, camY, camZ); isCameraAutoMoving = true; 
+        }
+
+        class ContinuousThreadEngine {
+            constructor(parentGroup) { this.group = new THREE.Group(); parentGroup.add(this.group); this.threads = []; }
+            addContinuousThread(waypoints, mat, radius, tension=0.1) { let mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); this.group.add(mesh); this.threads.push({ waypoints, mat, radius, tension, mesh }); }
+            update() {
+                this.group.updateMatrixWorld(true); let inverseMat = new THREE.Matrix4().copy(this.group.matrixWorld).invert();
+                for(let thread of this.threads) {
+                    let worldPts = []; for(let wp of thread.waypoints) { let pt = new THREE.Vector3().copy(wp.localPt); wp.obj.localToWorld(pt); pt.applyMatrix4(inverseMat); worldPts.push(pt); }
+                    if (worldPts.length >= 2) {
+                        let curve = new THREE.CatmullRomCurve3(worldPts, false, 'catmullrom', thread.tension);
+                        let tubularSegments = Math.min(Math.max(worldPts.length * 3, 20), 60); let radialSegments = 4; 
+                        thread.mesh.geometry.dispose(); thread.mesh.geometry = new THREE.TubeGeometry(curve, tubularSegments, thread.radius, radialSegments, false);
+                    }
+                }
+            }
+        }
+
+        class AuthenticUmbrellaTwin {
+            constructor() {
+                this.group = new THREE.Group(); this.numRibs = 32; this.needsThreadUpdate = true; this.lastPos = null; 
+                this.offScene = new THREE.Scene(); this.offCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.paintTarget = new THREE.WebGLRenderTarget(1024, 1024);
+                this.maskCanvas = document.createElement('canvas'); this.maskCanvas.width = 1024; this.maskCanvas.height = 1024;
+                this.maskCtx = this.maskCanvas.getContext('2d'); this.maskCtx.globalCompositeOperation = 'source-over'; this.maskTex = new THREE.CanvasTexture(this.maskCanvas);
+                const vertShader = `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+                const fragShader = `
+                    uniform float iTime; uniform vec2 iResolution; uniform sampler2D iChannel0; varying vec2 vUv;
+                    #define PI 3.1415926 \n #define TIME_OFFSET floor(133.7 + iTime * 0.2 + 0.5)
+                    float scaleToUnity(float p) { return 0.5 + p * 0.5; } float scaleFromUnity(float p) { return p * 2.0 - 1.0; }
+                    vec2 normalizeShadertoyInput(vec2 fragCoord, vec2 resolution) { vec2 p = fragCoord / resolution.xy; p = vec2(scaleFromUnity(p.x), scaleFromUnity(p.y)); p.x *= resolution.x / resolution.y; return p; }
+                    vec3 hash3( vec3 p ) { p = vec3( dot(p,vec3(127.1,311.7, 74.7)), dot(p,vec3(269.5,183.3,246.1)), dot(p,vec3(113.5,271.9,124.6))); return -1.0 + 2.0*fract(sin(p)*43758.5453123); }
+                    float noise( in vec3 p ) {
+                        vec3 i = floor( p ); vec3 f = fract( p ); vec3 u = f*f*(3.0-2.0*f);
+                        return mix( mix( mix( dot( hash3( i + vec3(0.0,0.0,0.0) ), f - vec3(0.0,0.0,0.0) ), dot( hash3( i + vec3(1.0,0.0,0.0) ), f - vec3(1.0,0.0,0.0) ), u.x), mix( dot( hash3( i + vec3(0.0,1.0,0.0) ), f - vec3(0.0,1.0,0.0) ), dot( hash3( i + vec3(1.0,1.0,0.0) ), f - vec3(1.0,1.0,0.0) ), u.x), u.y), mix( mix( dot( hash3( i + vec3(0.0,0.0,1.0) ), f - vec3(0.0,0.0,1.0) ), dot( hash3( i + vec3(1.0,0.0,1.0) ), f - vec3(1.0,0.0,1.0) ), u.x), mix( dot( hash3( i + vec3(0.0,1.0,1.0) ), f - vec3(0.0,1.0,1.0) ), dot( hash3( i + vec3(1.0,1.0,1.0) ), f - vec3(1.0,1.0,1.0) ), u.x), u.y), u.z );
+                    }
+                    float simpleNoise(in vec2 uv, in float freq) { return scaleToUnity(noise(vec3(freq * uv.xy, float(TIME_OFFSET)))); }
+                    void main() {
+                        vec2 fragCoord = vUv * iResolution; vec2 uv = normalizeShadertoyInput(fragCoord, iResolution.xy);
+                        vec4 baseTex = texture2D(iChannel0, vUv); float mask = baseTex.a; vec3 pureColor = vec3(0.0);
+                        if(mask > 0.001) { pureColor = baseTex.rgb / mask; } mask = clamp(mask * 1.5, 0.0, 1.0);
+                        float dist = (0.25 - mask) * 2.5; float edgeNoise = simpleNoise(uv, 25.0); dist += 0.03 * edgeNoise; 
+                        float largeNoiseFreq = 1.0 + sin(float(TIME_OFFSET)) * 0.5; dist -= 0.15 * smoothstep(0.3, 1.0, simpleNoise(uv, largeNoiseFreq));
+                        float wetNoise = simpleNoise(uv, 2.0 + sin(float(TIME_OFFSET))); float wetness = clamp(smoothstep(0.55, 0.75 + sin(float(TIME_OFFSET)) * 0.05, wetNoise), 0.0, 1.0);
+                        float value; float valueSlim;    
+                        if (dist < 0.0) { value = dist; valueSlim = 1.0; } else { float edge1 = mix(0.02, 0.24, wetness) + 0.006; value = smoothstep(0.02, edge1, dist); valueSlim = pow(1.0 - smoothstep(0.0, edge1, dist), 0.15); }      
+                        value = value + 0.5 * valueSlim; float postNoise = simpleNoise(uv, 15.0); value = value + value * (1.0 - wetNoise) * smoothstep(0.0, postNoise, value);
+                        if (mask <= 0.001) { gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0); } else { float noiseCol = scaleToUnity(noise(vec3(2.0 * vUv.x, 2.0 * vUv.y, float(TIME_OFFSET)))); vec3 organicColor = mix(pureColor, pureColor * noiseCol * 1.2, 0.4); gl_FragColor = vec4(mix(vec3(1.0), organicColor, clamp(1.0 - value, 0.0, 1.0)), 1.0); }
+                    }
+                `;
+                this.shaderMat = new THREE.ShaderMaterial({ vertexShader: vertShader, fragmentShader: fragShader, uniforms: { iTime: { value: 0 }, iResolution: { value: new THREE.Vector2(1024, 1024) }, iChannel0: { value: this.maskTex } } });
+                this.offScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.shaderMat));
+                
+                // 修复警告：移除旧版可能不兼容的 thickness 属性，靠 transmission 和透明度控制质感
+                const paperMat = new THREE.MeshPhysicalMaterial({ color: 0xf0ecd8, map: this.paintTarget.texture, transmission: 0.65, roughness: 0.6, ior: 1.45, clearcoat: 0.9, clearcoatRoughness: 0.2, side: THREE.DoubleSide });
+                this.mats = { upperHub: new THREE.MeshStandardMaterial({ color: 0x2e1a0d, roughness: 0.9 }), lowerHub: new THREE.MeshStandardMaterial({ color: 0x2e1a0d, roughness: 0.9 }), pole: new THREE.MeshStandardMaterial({ color: 0x2e1a0d, roughness: 0.9 }), rib: new THREE.MeshStandardMaterial({ color: 0x3d2616, roughness: 0.9, metalness: 0.1 }), thread: new THREE.MeshStandardMaterial({ color: 0xcc2222, roughness: 0.6 }), paper: paperMat };
+                const holeMat = new THREE.MeshBasicMaterial({ color: 0x1a1e24 }); 
+                this.Y_upper = 3.8; this.Y_lower = 1.91; this.ribAngle = Math.PI / 2.8; this.L_rib = 1.4; const insertDepth = 0.12; 
+                let Cy = this.Y_upper - this.L_rib * Math.cos(this.ribAngle); let Cz = this.L_rib * Math.sin(this.ribAngle); let dy = Cy - this.Y_lower; let dz = Cz; this.strutLength = Math.sqrt(dy*dy + dz*dz); this.strutAngle = Math.atan2(dz, dy); 
+                const createHub = (isUpper) => {
+                    let hubMat = isUpper ? this.mats.upperHub : this.mats.lowerHub; let hubGrp = new THREE.Group(); const slotH = 0.22, innerR = 0.08, outerR = isUpper ? 0.22 : 0.18;
+                    let core = new THREE.Mesh(new THREE.CylinderGeometry(innerR, innerR, slotH, 32), hubMat); let slottedY = isUpper ? -slotH/2 : slotH/2 + 0.15; core.position.y = slottedY; hubGrp.add(core);
+                    let toothGeo = new THREE.BoxGeometry((Math.PI * 2 * outerR) / 32 * 0.45, slotH, outerR - innerR); toothGeo.translate(0, slottedY, innerR + (outerR - innerR)/2);
+                    for(let i=0; i<32; i++) { let pivot = new THREE.Group(); pivot.rotation.y = (i/32)*Math.PI*2 + Math.PI/32; pivot.add(new THREE.Mesh(toothGeo, hubMat)); hubGrp.add(pivot); }
+                    let pts = isUpper ? [ new THREE.Vector2(0, 0), new THREE.Vector2(outerR, 0), new THREE.Vector2(outerR*0.85, 0.05), new THREE.Vector2(0.04, 0.15), new THREE.Vector2(0.10, 0.25), new THREE.Vector2(0.03, 0.38), new THREE.Vector2(0.07, 0.48), new THREE.Vector2(0.01, 0.60), new THREE.Vector2(0, 0.60) ] : [ new THREE.Vector2(0, 0), new THREE.Vector2(outerR*1.1, 0), new THREE.Vector2(outerR*0.75, 0.08), new THREE.Vector2(0, 0.15) ];
+                    hubGrp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 32), hubMat)); hubGrp.position.y = isUpper ? 0 : -(0.15 + slotH/2); let wrap = new THREE.Group(); wrap.add(hubGrp); return wrap;
+                };
+                this.pole = new THREE.Group(); let mainPole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 9.0, 16), this.mats.pole); let handleLen = 1.2; let handle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, handleLen, 24), this.mats.pole); handle.position.y = -4.5 + handleLen / 2; let pommel = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16, 0, Math.PI * 2, 0, Math.PI/2), this.mats.pole); pommel.position.y = -4.5; pommel.rotation.x = Math.PI; let ringMat = new THREE.MeshStandardMaterial({color: 0xcca677, metalness: 0.9, roughness: 0.3}); let ring = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.012, 16, 32), ringMat); ring.position.y = handle.position.y + handleLen / 2; ring.rotation.x = Math.PI / 2;
+                this.pole.add(mainPole, handle, pommel, ring); this.group.add(this.pole);
+                this.upperHub = createHub(true); this.upperHub.position.y = this.Y_upper; this.lowerHub = createHub(false); this.lowerHub.position.y = this.Y_lower; this.group.add(this.upperHub, this.lowerHub);
+                const strutWidth = 0.020, strutThick = 0.042, ribWidth = 0.036, ribThick = 0.048;   
+                const createRealHole = (yPos, width) => { let hGeo = new THREE.CylinderGeometry(0.005, 0.005, width + 0.004, 12); hGeo.rotateZ(Math.PI / 2); let hole = new THREE.Mesh(hGeo, holeMat); hole.position.set(0, yPos, 0); return hole; };
+                this.ribMeshes = [];
+                const createSlottedRib = () => {
+                    let grp = new THREE.Group(); let topGeo = new THREE.BoxGeometry(ribWidth, this.L_rib - 0.06, ribThick); topGeo.translate(0, -(this.L_rib - 0.06)/2, 0); grp.add(new THREE.Mesh(topGeo, this.mats.rib));
+                    let botLen = 3.8 - (this.L_rib + 0.06); let botGeo = new THREE.BoxGeometry(ribWidth, botLen, ribThick); botGeo.translate(0, -((this.L_rib + 0.06) + botLen/2), 0); grp.add(new THREE.Mesh(botGeo, this.mats.rib));
+                    let sideW = ribWidth * 0.35; let pGeo = new THREE.BoxGeometry(sideW, 0.12, ribThick); pGeo.translate(0, -this.L_rib, 0); let pL = new THREE.Mesh(pGeo, this.mats.rib); pL.position.x = -(ribWidth/2 - sideW/2); let pR = new THREE.Mesh(pGeo, this.mats.rib); pR.position.x = (ribWidth/2 - sideW/2);
+                    grp.add(pL, pR); grp.add(createRealHole(-this.L_rib, ribWidth)); return grp;
+                };
+                this.ribsGroup = new THREE.Group(); this.ribsGroup.position.y = this.Y_upper;
+                for(let i=0; i<32; i++) { let pivot = new THREE.Group(); pivot.rotation.y = (i/32)*Math.PI*2; let grp = createSlottedRib(); this.ribMeshes.push(grp); let pA = new THREE.Group(); pA.position.z = insertDepth; pA.rotation.x = -this.ribAngle; pA.add(grp); pivot.add(pA); this.ribsGroup.add(pivot); }
+                this.group.add(this.ribsGroup);
+                this.strutsGroup = new THREE.Group(); this.strutsGroup.position.y = this.Y_lower; this.strutMeshes = []; let sGeo = new THREE.BoxGeometry(strutWidth, this.strutLength, strutThick); sGeo.translate(0, this.strutLength/2, 0); 
+                const mandalaBotY = 0.08, mandalaTopY = 0.78, hingeY = this.strutLength - 0.01; const upperZigZagLowerY = hingeY - 0.15; 
+                for(let i=0; i<32; i++) { let pivot = new THREE.Group(); pivot.rotation.y = (i/32)*Math.PI*2; let strut = new THREE.Mesh(sGeo, this.mats.rib); strut.add(createRealHole(hingeY, strutWidth), createRealHole(upperZigZagLowerY, strutWidth), createRealHole(mandalaTopY, strutWidth)); this.strutMeshes.push(strut); let pA = new THREE.Group(); pA.position.z = insertDepth; pA.rotation.x = this.strutAngle; pA.add(strut); pivot.add(pA); this.strutsGroup.add(pivot); }
+                this.group.add(this.strutsGroup);
+                this.threadEngine = new ContinuousThreadEngine(this.group);
+                const sHalfW = strutWidth/2, rHalfW = ribWidth/2; const thickU = 0.004, thickL = 0.006; const layer1Z = strutThick / 2 + thickL * 0.5, layer2Z = layer1Z + thickL * 2.8;
+                const getStrutLeft = (y) => new THREE.Vector3(-sHalfW, y, 0); const getStrutRight = (y) => new THREE.Vector3(sHalfW, y, 0); const getRibLeft = (y) => new THREE.Vector3(-rHalfW, -this.L_rib + y, 0); const getRibRight = (y) => new THREE.Vector3(rHalfW, -this.L_rib + y, 0);
+                for(let i=0; i<32; i++) {
+                    let r = this.ribMeshes[i]; let s = this.strutMeshes[i]; let s_next = (step) => this.strutMeshes[(i + step) % 32]; let r_next = (step) => this.ribMeshes[(i + step) % 32]; let tMat = this.mats.thread;
+                    this.threadEngine.addContinuousThread([{obj: r, localPt: getRibLeft(0)}, {obj: s, localPt: getStrutLeft(hingeY)}], tMat, thickU, 0.0); this.threadEngine.addContinuousThread([{obj: s, localPt: getStrutRight(hingeY)}, {obj: r, localPt: getRibRight(0)}], tMat, thickU, 0.0);
+                    let lowerY = upperZigZagLowerY; let zigzagPath = [{obj: r, localPt: getRibRight(0)}, {obj: s_next(1), localPt: getStrutLeft(lowerY)}, {obj: r_next(1), localPt: getRibLeft(0)}]; this.threadEngine.addContinuousThread(zigzagPath, tMat, thickU, 0.1); 
+                    this.threadEngine.addContinuousThread([{obj: s, localPt: getStrutRight(lowerY)}, {obj: r_next(1), localPt: getRibLeft(0)}], tMat, thickU, 0.0); this.threadEngine.addContinuousThread([{obj: s, localPt: getStrutRight(lowerY)}, {obj: s_next(1), localPt: getStrutLeft(lowerY)}], tMat, thickU, 0.0);
+                    let span = 15, crossY = mandalaTopY - 0.08, tensionPower = 3.2; let s_top = this.strutMeshes[(i + span) % 32]; let fullPath = [];
+                    for(let j=0; j<span; j++) { let t = j / span; let y = mandalaBotY + (crossY - mandalaBotY) * Math.pow(t, tensionPower); let outwardPush = Math.sin(t * Math.PI) * 0.025; fullPath.push({ obj: this.strutMeshes[(i+j)%32], localPt: new THREE.Vector3(0, y, layer1Z + outwardPush) }); }
+                    const bulgeX = sHalfW + 0.003, holeInnerX = sHalfW - 0.001;
+                    fullPath.push({ obj: s_top, localPt: new THREE.Vector3(0, crossY, layer1Z) }, { obj: s_top, localPt: new THREE.Vector3(bulgeX, (crossY + mandalaTopY)/2, layer1Z * 0.8) }, { obj: s_top, localPt: new THREE.Vector3(holeInnerX, mandalaTopY, 0) }, { obj: s_top, localPt: new THREE.Vector3(0, mandalaTopY, 0) }, { obj: s_top, localPt: new THREE.Vector3(-holeInnerX, mandalaTopY, 0) }, { obj: s_top, localPt: new THREE.Vector3(-bulgeX, (crossY + mandalaTopY)/2, layer2Z * 0.8) }, { obj: s_top, localPt: new THREE.Vector3(0, crossY, layer2Z) });              
+                    for(let j=1; j<=span; j++) { let t = 1.0 - (j / span); let y = mandalaBotY + (crossY - mandalaBotY) * Math.pow(t, tensionPower); let outwardPush = Math.sin(t * Math.PI) * 0.025; fullPath.push({ obj: this.strutMeshes[(i+span+j)%32], localPt: new THREE.Vector3(0, y, layer2Z + outwardPush) }); }
+                    let endStrut = this.strutMeshes[(i + 2 * span) % 32]; fullPath.push({ obj: endStrut, localPt: new THREE.Vector3(0, mandalaBotY, layer2Z) }); 
+                    this.threadEngine.addContinuousThread(fullPath, tMat, thickL, 0.12);
+                }
+                this.paperSegments = 12; const numCols = this.numRibs * 2; const colsGeo = numCols + 1; const rows = this.paperSegments + 1; 
+                this.paperGeo = new THREE.BufferGeometry(); this.paperVertices = new Float32Array(rows * colsGeo * 3); this.paperUvs = new Float32Array(rows * colsGeo * 2);
+                let indices = [];
+                for (let r = 0; r < this.paperSegments; r++) { for (let c = 0; c < numCols; c++) { let i1 = r * colsGeo + c; let i2 = r * colsGeo + (c + 1); let i3 = (r + 1) * colsGeo + c; let i4 = (r + 1) * colsGeo + (c + 1); indices.push(i1, i3, i2, i2, i3, i4); } }
+                this.paperGeo.setIndex(indices);
+                let uvIdx = 0; for (let r = 0; r <= this.paperSegments; r++) { let v = r / this.paperSegments; for (let c = 0; c < colsGeo; c++) { let u = c / numCols; this.paperUvs[uvIdx++] = u; this.paperUvs[uvIdx++] = v; } }
+                this.paperGeo.setAttribute('uv', new THREE.BufferAttribute(this.paperUvs, 2)); this.paperGeo.setAttribute('position', new THREE.BufferAttribute(this.paperVertices, 3));
+                this.paper = new THREE.Mesh(this.paperGeo, this.mats.paper); this.group.add(this.paper);
+                this.updatePaper(this.ribAngle, this.Y_upper, 0);
+            }
+            updatePaper(currentRibAngle, currentYUpper, radialOffset = 0) {
+                let idx = 0; let L_start = 0.15, L_end = 3.65; const insertDepth = 0.12; const numCols = 64, colsGeo = 65;
+                for (let r = 0; r <= this.paperSegments; r++) {
+                    let v = r / this.paperSegments; let L_v = L_start + v * (L_end - L_start);
+                    let R_rib_open = L_v * Math.sin(this.ribAngle) + insertDepth; let R_rib_curr = L_v * Math.sin(currentRibAngle) + insertDepth + radialOffset; let Y_v = currentYUpper - L_v * Math.cos(currentRibAngle);
+                    let W_half = R_rib_open * Math.sin(Math.PI / 32); let d_half = R_rib_curr * Math.sin(Math.PI / 32); let depth = Math.sqrt(Math.max(0, W_half * W_half - d_half * d_half));
+                    let R_chord = R_rib_curr * Math.cos(Math.PI / 32); let min_R = 0.05 + v * 0.04; let R_valley = Math.max(min_R, R_chord - depth);
+                    for (let c = 0; c < colsGeo; c++) {
+                        let actualC = c % numCols; let isRib = actualC % 2 === 0; let i = Math.floor(actualC / 2);
+                        let theta = isRib ? i * (Math.PI * 2 / 32) : (i + 0.5) * (Math.PI * 2 / 32); let R_curr = isRib ? R_rib_curr : R_valley;
+                        this.paperVertices[idx++] = R_curr * Math.sin(theta); this.paperVertices[idx++] = Y_v; this.paperVertices[idx++] = R_curr * Math.cos(theta);
+                    }
+                }
+                this.paperGeo.attributes.position.needsUpdate = true; this.paperGeo.computeVertexNormals(); this.paperGeo.computeBoundingSphere();
+            }
+            update() {
+                let diffE = targetExplodeState - explodeState; let isExploding = Math.abs(diffE) > 0.0005; if (isExploding) { explodeState += diffE * 0.08; }
+                let diffF = targetFoldState - foldState; let isFolding = Math.abs(diffF) > 0.0005; if (isFolding) { foldState += diffF * 0.12; }
+                let e = explodeState; let f = foldState;
+                if (isExploding || isFolding || this.needsThreadUpdate) {
+                    this.needsThreadUpdate = true; 
+                    let currentRibAngle = THREE.MathUtils.lerp(this.ribAngle, 0.06, f); 
+                    let Cy = this.Y_upper - this.L_rib * Math.cos(currentRibAngle); let Cz = this.L_rib * Math.sin(currentRibAngle);
+                    let dy = Math.sqrt(Math.max(0, this.strutLength * this.strutLength - Cz * Cz)); let currentYLower = Cy - dy; let currentStrutAngle = Math.atan2(Cz, dy);
+                    let paperLift = e * 2.5; let radialShift = e * 1.2; let poleDrop = e * -1.0; 
+                    for(let i=0; i<32; i++) {
+                        let rPivot = this.ribsGroup.children[i]; let sPivot = this.strutsGroup.children[i];
+                        rPivot.children[0].rotation.x = -currentRibAngle; sPivot.children[0].rotation.x = currentStrutAngle;
+                        let angle = (i/32) * Math.PI * 2; let dx = Math.sin(angle) * radialShift; let dz = Math.cos(angle) * radialShift;
+                        rPivot.position.set(dx, 0, dz); sPivot.position.set(dx, 0, dz);
+                    }
+                    this.updatePaper(currentRibAngle, this.Y_upper + paperLift, 0); 
+                    this.ribsGroup.position.y = this.Y_upper; this.strutsGroup.position.y = currentYLower;
+                    this.upperHub.position.y = this.Y_upper + e * 0.5; this.lowerHub.position.y = currentYLower - e * 0.5; this.pole.position.y = poleDrop;
+                }
+                if (targetExplodeState > 0) {
+                    let currentRot = this.group.rotation.y; let targetRot = Math.round(currentRot / (Math.PI * 2)) * (Math.PI * 2); this.group.rotation.y = THREE.MathUtils.lerp(currentRot, targetRot, 0.05);
+                } else if (!isPaintingMode && targetExplodeState === 0) { this.group.rotation.y -= 0.002; }
+                if (this.needsThreadUpdate) { this.group.updateMatrixWorld(true); this.threadEngine.update(); this.needsThreadUpdate = false; }
+            }
+        }
+
+        function handlePaint(event) {
+            if (!umbrella || !umbrella.paper || !isPaintingMode || controls.enabled) return;
+            let clientX = event.clientX !== undefined ? event.clientX : event.touches[0].clientX; let clientY = event.clientY !== undefined ? event.clientY : event.touches[0].clientY;
+            mouse.x = (clientX / window.innerWidth) * 2 - 1; mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+            if(camera) {
+                raycaster.setFromCamera(mouse, camera); let intersects = raycaster.intersectObject(umbrella.paper);
+                if (intersects.length > 0) {
+                    let uv = intersects[0].uv; let x = uv.x * 1024; let y = (1.0 - uv.y) * 1024; 
+                    if (!umbrella.lastPos) umbrella.lastPos = { x, y };
+                    let dx = x - umbrella.lastPos.x; let dy = y - umbrella.lastPos.y; let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance > 200) { umbrella.lastPos = { x, y }; return; }
+                    let steps = Math.max(1, Math.floor(distance * 2)); 
+                    for (let i = 0; i <= steps; i++) {
+                        let cx = umbrella.lastPos.x + dx * (i / steps); let cy = umbrella.lastPos.y + dy * (i / steps);
+                        let currentUvY = 1.0 - (cy / 1024.0); let stretch = 1.0 / Math.max(0.04, currentUvY); let baseR = 1.5; let rx = baseR * stretch; let ry = baseR;
+                        umbrella.maskCtx.beginPath(); umbrella.maskCtx.fillStyle = `rgba(${brushR}, ${brushG}, ${brushB}, 0.5)`; umbrella.maskCtx.ellipse(cx, cy, rx * 1.5, ry * 1.5, 0, 0, Math.PI * 2); umbrella.maskCtx.fill();
+                        umbrella.maskCtx.beginPath(); umbrella.maskCtx.fillStyle = `rgba(${brushR}, ${brushG}, ${brushB}, 0.08)`; umbrella.maskCtx.ellipse(cx, cy, rx * 3.5, ry * 3.5, 0, 0, Math.PI * 2); umbrella.maskCtx.fill();
+                        for(let b = 0; b < 2; b++) {
+                            let angle = Math.random() * Math.PI * 2; let rDist = Math.pow(Math.random(), 1.5); let offsetX = Math.cos(angle) * rDist * (rx * 2.5); let offsetY = Math.sin(angle) * rDist * (ry * 2.5);
+                            umbrella.maskCtx.beginPath(); umbrella.maskCtx.fillStyle = `rgba(${brushR}, ${brushG}, ${brushB}, 0.3)`; umbrella.maskCtx.ellipse(cx + offsetX, cy + offsetY, rx * 0.5, ry * 0.5, 0, 0, Math.PI * 2); umbrella.maskCtx.fill();
+                        }
+                    }
+                    umbrella.lastPos = { x, y }; umbrella.maskTex.needsUpdate = true;
+                }
+            }
+        }
+
+        const pointerDownHandler = (e) => {
+            if (e.target.closest('.color-btn') || e.target.closest('.nav-item') || e.target.closest('.hud-text') || e.target.closest('.g-nav-btn')) return;
+            isCameraAutoMoving = false; isPointerDown = true;
+            if (isPaintingMode && umbrella && umbrella.paper && camera) {
+                let clientX = e.clientX !== undefined ? e.clientX : e.touches[0].clientX; let clientY = e.clientY !== undefined ? e.clientY : e.touches[0].clientY;
+                mouse.x = (clientX / window.innerWidth) * 2 - 1; mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera); let intersects = raycaster.intersectObject(umbrella.paper);
+                if (intersects.length > 0) { controls.enabled = false; umbrella.lastPos = null; handlePaint(e); } else { controls.enabled = true; }
+            }
+        };
+
+        const pointerMoveHandler = (e) => { if (isPointerDown && isPaintingMode && !controls.enabled) { e.preventDefault(); handlePaint(e); } };
+        const pointerUpHandler = () => { isPointerDown = false; if(umbrella) umbrella.lastPos = null; if(isPaintingMode && controls) controls.enabled = true; };
+
+        function initHoverEvents() {
+            const parts = ['upperHub', 'paper', 'rib', 'thread', 'lowerHub', 'pole'];
+            parts.forEach(id => {
+                const el = document.getElementById(`hud-${id}`); if (!el) return;
+                el.addEventListener('mouseenter', () => {
+                    hoveredPartId = id; el.classList.add('hovered');
+                    if (umbrella && umbrella.mats && umbrella.mats[id]) {
+                        if (id === 'paper') {
+                            umbrella.mats[id].transmission = 0.0;
+                            umbrella.mats[id].emissive.setHex(0xff5500);
+                            umbrella.mats[id].emissiveIntensity = 4.0;
+                            umbrella.mats[id].color.setHex(0xffaa00);
+                        } else {
+                            umbrella.mats[id].emissive.setHex(0xff5500);
+                            umbrella.mats[id].emissiveIntensity = 3.0;
+                        }
+                    }
+                });
+                el.addEventListener('mouseleave', () => {
+                    hoveredPartId = null; el.classList.remove('hovered');
+                    if (umbrella && umbrella.mats && umbrella.mats[id]) { 
+                        umbrella.mats[id].emissive.setHex(0x000000); 
+                        umbrella.mats[id].emissiveIntensity = 1.0;
+                        if (id === 'paper') {
+                            umbrella.mats[id].transmission = 0.65;
+                            umbrella.mats[id].color.setHex(0xf0ecd8);
+                        }
+                    }
+                });
+            });
+        }
+
+        function updateHUD() {
+            const hud = document.getElementById('hud-container');
+            if (!umbrella || !umbrella.group || !camera || explodeState < 0.5) { hud.classList.remove('show'); return; } 
+            hud.classList.add('show');
+            let camDir = new THREE.Vector3().copy(camera.position).setY(0).normalize(); let rightDir = new THREE.Vector3(0, 1, 0).cross(camDir).normalize(); let leftDir = rightDir.clone().negate();
+            let e = explodeState; let f = foldState; let currentRibAngle = THREE.MathUtils.lerp(umbrella.ribAngle, 0.06, f); let groupY = umbrella.group.position.y; 
+            const anchors = [ ['upperHub', leftDir, 4.3 + e * 0.5, 0.22], ['paper', rightDir, 3.7 + e * 2.5, 0.5 + e * 1.2], ['rib', leftDir, 2.8, 0.8 + e * 1.2], ['thread', rightDir, 2.2, 0.6 + e * 1.2], ['lowerHub', leftDir, 1.4 - e * 0.5, 0.18], ['pole', rightDir, -1.8 - e * 1.0, 0.045] ];
+            anchors.forEach(([id, dir, yLoc, radius]) => {
+                const el = document.getElementById(`hud-${id}`); if (!el) return;
+                let worldPos = new THREE.Vector3().copy(dir).multiplyScalar(radius); worldPos.y = yLoc + groupY; worldPos.project(camera);
+                if (worldPos.z > 1) { el.style.opacity = 0; return; }
+                const x = (worldPos.x * 0.5 + 0.5) * window.innerWidth; const y = -(worldPos.y * 0.5 - 0.5) * window.innerHeight;
+                el.style.transform = `translate(${x}px, ${y}px)`;
+                if (hoveredPartId) { if (hoveredPartId === id) el.style.opacity = 1; else el.style.opacity = 0.12; } else { el.style.opacity = 1; }
+            });
+        }
+
+        function animate() { 
+            if(!isRunning) return;
+            reqId = requestAnimationFrame(animate); const time = Date.now() * 0.001;
+            if(controls) controls.update(); 
+            if (isCameraAutoMoving && camera) { camera.position.lerp(targetCameraPos, 0.04); if (camera.position.distanceTo(targetCameraPos) < 0.05) { isCameraAutoMoving = false; } }
+            if(umbrella && umbrella.group) { 
+                umbrella.update(); umbrella.group.position.y = Math.sin(time * 0.8) * 0.08;
+                if (isPointerDown && isPaintingMode && umbrella.lastPos && !controls.enabled) {
+                    let currentUvY = 1.0 - (umbrella.lastPos.y / 1024.0); let stretch = 1.0 / Math.max(0.04, currentUvY); let baseR = Math.random() * 2.0 + 0.5;
+                    for(let i=0; i<3; i++) {
+                        let splatAngle = Math.random() * Math.PI * 2; let rDist = Math.pow(Math.random(), 2.0) * 8.0; 
+                        let px = umbrella.lastPos.x + Math.cos(splatAngle) * (rDist * stretch); let py = umbrella.lastPos.y + Math.sin(splatAngle) * rDist;
+                        umbrella.maskCtx.beginPath(); umbrella.maskCtx.fillStyle = `rgba(${brushR}, ${brushG}, ${brushB}, 0.05)`; umbrella.maskCtx.ellipse(px, py, baseR * stretch, baseR, 0, 0, Math.PI * 2); umbrella.maskCtx.fill();
+                    } umbrella.maskTex.needsUpdate = true;
+                }
+                if (umbrella.shaderMat && renderer && umbrella.paintTarget) {
+                    umbrella.shaderMat.uniforms.iTime.value = time; let currentRT = renderer.getRenderTarget(); renderer.setRenderTarget(umbrella.paintTarget); renderer.render(umbrella.offScene, umbrella.offCam); renderer.setRenderTarget(currentRT);
+                }
+            } 
+            if (coreLight) { coreLight.intensity = 1.0 + Math.sin(time * 0.5) * 0.2; }
+            if (renderer && scene && camera) renderer.render(scene, camera); 
+            updateHUD(); 
+        }
+
+        function start() {
+            if(!isInitialized) {
+                const viewer = document.getElementById('viewer-section-twin');
+                renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c_twin'), antialias: true, alpha: true }); renderer.setSize(viewer.clientWidth, viewer.clientHeight); renderer.setPixelRatio(window.devicePixelRatio);
+                scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0xa2abb5, 0.012);
+                scene.add(new THREE.AmbientLight(0xddeeff, 0.6));
+                let rimLight = new THREE.PointLight(0xffffff, 0.8); rimLight.position.set(-5, 5, -2); scene.add(rimLight);
+                coreLight = new THREE.PointLight(0xff9966, 1.2, 20); coreLight.position.set(0, 1.5, 0); scene.add(coreLight);
+                umbrella = new AuthenticUmbrellaTwin(); scene.add(umbrella.group);
+                camera = new THREE.PerspectiveCamera(35, viewer.clientWidth / viewer.clientHeight, 0.1, 200); camera.position.copy(targetCameraPos);
+                controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.target.set(0, 1.5, 0); 
+                window.addEventListener('resize', () => { camera.aspect = viewer.clientWidth / viewer.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(viewer.clientWidth, viewer.clientHeight); });
+                
+                document.getElementById('scene-twin').addEventListener('pointerdown', pointerDownHandler, { capture: true });
+                document.getElementById('scene-twin').addEventListener('touchstart', pointerDownHandler, { capture: true, passive: false });
+                window.addEventListener('pointermove', pointerMoveHandler, { passive: false });
+                window.addEventListener('touchmove', pointerMoveHandler, { passive: false });
+                window.addEventListener('pointerup', pointerUpHandler);
+                window.addEventListener('touchend', pointerUpHandler);
+                
+                initHoverEvents();
+                isInitialized = true;
+            }
+            if(!isRunning) {
+                isRunning = true;
+                animate();
+            }
+        }
+        
+        function stop() { isRunning = false; cancelAnimationFrame(reqId); }
+
+        return { start, stop, setBrushColor, triggerState };
+    })();
+
+    window.onload = function() { MistScene.init(); };
+</script>
+</body>
+</html>
